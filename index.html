@@ -176,7 +176,7 @@
 <!-- ════════ 로그인 화면 ════════ -->
 <div id="loginView" style="display:none; text-align:center; padding:120px 20px;">
   <div class="brand" style="font-size:18px; margin-bottom:6px;">lowlit collective</div>
-  <p style="color:var(--sub); font-size:13px; margin-bottom:28px;">전시 주문관리 플랫폼 · @lowlit.co 계정 전용<br><span style="font-size:11px; color:#bbb;">BUILD 101</span></p>
+  <p style="color:var(--sub); font-size:13px; margin-bottom:28px;">전시 주문관리 플랫폼 · @lowlit.co 계정 전용<br><span style="font-size:11px; color:#bbb;">BUILD 104</span></p>
   <button class="btn btn-dark" style="padding:13px 28px;" onclick="login()">Google 계정으로 로그인</button>
   <p id="loginErr" style="color:var(--red); font-size:12.5px; margin-top:16px;"></p>
 </div>
@@ -788,7 +788,7 @@
   </div>
   </section>
 
-  <div class="foot">LOWLIT 전시 주문관리 v1.0 · BUILD 101</div>
+  <div class="foot">LOWLIT 전시 주문관리 v1.0 · BUILD 104</div>
 </div>
 </div>
 
@@ -1687,7 +1687,7 @@ function saveShipPanel(id){
   const o=db.orders.find(x=>x.id===id); if(!o) return;
   const g=k=>{ const el=$('sp_'+k+'_'+id); return el?el.value:null; };
   const c=g('courier'); if(c!=null) o.courier=c;
-  const tr=g('track'); if(tr!=null) o.tracking=tr.trim();
+  const tr=g('track'); if(tr!=null){ const arr=tr.split(/[,\s\/;]+/).map(x=>x.trim()).filter(Boolean); o.tracking=arr.join(', '); if(arr.length>(+o.labelCount||1)) o.labelCount=arr.length; }
   const d=g('date'); if(d!=null) o.shipDate=d;
   const l=g('label'); if(l!=null) o.labelCount=Math.max(1,+l||1);
   saveOrderDoc(o);
@@ -1704,7 +1704,7 @@ function shipPanelHTML(o){
     </div>
     <div class="row" style="gap:10px;align-items:flex-end;">
       <div style="flex:0 0 150px;"><label class="f">택배사</label><select id="sp_courier_${o.id}" onchange="saveShipPanel('${o.id}')">${courierOpts(o.courier)}</select></div>
-      <div style="flex:1;min-width:170px;"><label class="f">송장번호</label><input type="text" id="sp_track_${o.id}" value="${esc(o.tracking||'')}" placeholder="추후 등록이면 비워두세요" onchange="saveShipPanel('${o.id}')"></div>
+      <div style="flex:1;min-width:170px;"><label class="f">송장번호</label><input type="text" id="sp_track_${o.id}" value="${esc(o.tracking||'')}" placeholder="박스가 여러 개면 쉼표(,)로 구분해서 입력 · 추후 등록이면 비워두세요" onchange="saveShipPanel('${o.id}')"></div>
       <div style="flex:0 0 150px;"><label class="f">발송일</label><input type="date" id="sp_date_${o.id}" value="${o.shipDate||''}" onchange="saveShipPanel('${o.id}')"></div>
       <div style="flex:0 0 auto;">${done?`<button class="btn btn-line btn-sm" onclick="cycleShip('${o.id}')">↩ 상품준비로</button>`:`<button class="btn btn-dark btn-sm" onclick="cycleShip('${o.id}')">🚚 발송완료로 전환</button>`}</div>
     </div>
@@ -1753,7 +1753,7 @@ function renderOrders(){
 function alimVars(o){
   const s=db.settings;
   const prod=(o.items||[]).filter(i=>!i.gift).map(i=>i.name+(i.option?'('+i.option+')':'')+' '+i.qty+'개').join(', ');
-  return { '#{고객명}':(o.customer&&o.customer.name)||'', '#{주문번호}':o.no||'', '#{주문제품}':prod, '#{주문접수일}':(o.ts||'').slice(0,10), '#{택배사}':o.courier||(s.couriers&&s.couriers[0])||'' };
+  return { '#{고객명}':(o.customer&&o.customer.name)||'', '#{주문번호}':o.no||'', '#{주문제품}':prod, '#{주문접수일}':(o.ts||'').slice(0,10), '#{택배사}':o.courier||(s.couriers&&s.couriers[0])||'', '#{송장번호}':(o.tracking||'').trim()||'추후 안내', '#{발송일}':o.shipDate||today() };
 }
 function alimSendDate(days){ return new Date(Date.now()+days*86400000).toISOString(); }
 function alimQuery(o,templateId,phone,senddate){
@@ -1810,6 +1810,7 @@ function cycleShip(id){
   if(o.ship==='발송완료'){ o.ship='상품준비'; o.smsShipped=false; saveOrderDoc(o); renderOrders(); renderHome(); return; }
   if(!o.courier&&(db.settings.couriers||[]).length){ alert('택배사를 선택해 주세요.'); return; }
   if(!o.shipDate) o.shipDate=today();
+  if(!(o.tracking||'').trim()&&db.settings.kakaoOnShip&&!o.smsShipped){ if(!confirm('송장번호가 비어 있어요. 이대로 발송완료 처리하면 알림톡에 송장번호가 "추후 안내"로 나갑니다.\n계속할까요? (취소 후 송장번호를 넣고 다시 전환하면 번호가 포함돼요)')) return; }
   const was=o.ship; o.ship='발송완료';
   if(was!=='발송완료' && !o.smsShipped){
     const s=db.settings;
