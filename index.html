@@ -196,7 +196,7 @@
 </div>
 <div id="loginView" style="display:none; text-align:center; padding:120px 20px;">
   <div class="brand" style="font-size:18px; margin-bottom:6px;">lowlit collective</div>
-  <p style="color:var(--sub); font-size:13px; margin-bottom:28px;">전시 주문관리 플랫폼 · @lowlit.co 계정 전용<br><span style="font-size:11px; color:#bbb;">BUILD 119</span></p>
+  <p style="color:var(--sub); font-size:13px; margin-bottom:28px;">전시 주문관리 플랫폼 · @lowlit.co 계정 전용<br><span style="font-size:11px; color:#bbb;">BUILD 121</span></p>
   <button class="btn btn-dark" style="padding:13px 28px;" onclick="login()">Google 계정으로 로그인</button>
   <p id="loginErr" style="color:var(--red); font-size:12.5px; margin-top:16px;"></p>
 </div>
@@ -909,7 +909,7 @@
   </div>
   </section>
 
-  <div class="foot">LOWLIT 전시 주문관리 v1.0 · BUILD 119</div>
+  <div class="foot">LOWLIT 전시 주문관리 v1.0 · BUILD 121</div>
 </div>
 </div>
 
@@ -1865,6 +1865,7 @@ function saveShipPanel(id){
   const d=g('date'); if(d!=null) o.shipDate=d;
   const l=g('label'); if(l!=null) o.labelCount=Math.max(1,+l||1);
   saveOrderDoc(o);
+  if(o.imwebNo&&o.ship==='발송완료'&&(o.tracking||'').trim()&&o.imwebPushed!==o.tracking) pushImwebInvoice(o);
 }
 function shipPanelHTML(o){
   const done=o.ship==='발송완료';
@@ -2038,7 +2039,7 @@ async function convertPre(id){
     promoDiscount:0, promoNames:[], discount:Math.max(0,items.reduce((s,i)=>s+i.price*i.qty,0)-(p.total||0)), shipFee:0,
     customer:{name:p.customer.name,phone:p.customer.phone,email:'',addr:p.customer.addr||''}, receipt:'배송', giftShip:false, hopeDate:'', shipMemo:'',
     pay:String(p.pay||'').replace('(입금대기)',''), ship:'상품준비', consent:true, noticeAgree:true, rep:p.rep||'', shipNotice:db.settings.shipNote||DEFAULT_SHIPNOTE,
-    staffMemo:('사전예약 '+p.no+' 전환'+(p.memo?' · '+p.memo:'')), memoBad:'', memoWhy:'', preId:p.id };
+    staffMemo:('사전예약 '+p.no+' 전환'+(p.memo?' · '+p.memo:'')), memoBad:'', memoWhy:'', preId:p.id, imwebNo:(p.source==='imweb'?(p.imwebNo||''):''), hasPre:true };
   db.orders.unshift(order); saveOrderDoc(order);
   p.status='주문전환'; p.orderId=order.id; p.orderNo=no; savePreDoc(p);
   renderPre(); alert('주문으로 전환했어요. 주문번호 '+no+(p.customer.addr?'':'\n※ 배송 주소가 비어 있어요. 주문목록 상세에서 확인해 주세요.'));
@@ -2057,6 +2058,17 @@ function exportPre(){
 /* ── 아임웹 주문 자동 가져오기 (Apps Script 릴레이 경유) ── */
 function saveImwCfg(){ db.settings.imwebRelayUrl=$('imwUrl').value.trim(); db.settings.imwebToken=$('imwToken').value.trim(); ev().preImwebProd=$('imwProd').value.replace(/[^0-9,]/g,''); ev().preImwebFrom=$('imwFrom').value; ev().preImwebTo=$('imwTo').value; save(); }
 let imwBusy=false;
+async function pushImwebInvoice(o){
+  const s=db.settings; const inv=String(o.tracking||'').split(',')[0].trim();
+  if(!o.imwebNo||!s.imwebRelayUrl||!s.imwebToken) return;
+  if(!inv){ alert('아임웹 주문이에요. 송장번호를 입력하면 아임웹에도 자동 등록됩니다.\n(지금은 송장번호가 비어 있어 아임웹에는 전송하지 않았어요)'); return; }
+  try{
+    const u=s.imwebRelayUrl+(s.imwebRelayUrl.indexOf('?')>=0?'&':'?')+'token='+encodeURIComponent(s.imwebToken)+'&action=invoice&order='+encodeURIComponent(o.imwebNo)+'&courier='+encodeURIComponent(o.courier||'')+'&invoice='+encodeURIComponent(inv);
+    const data=await (await fetch(u,{method:'GET'})).json();
+    if(data&&data.ok){ o.imwebPushed=o.tracking; saveOrderDoc(o); alert('아임웹에 송장번호를 등록하고 발송 처리했어요.\n('+o.imwebNo+' · '+(o.courier||'')+' '+inv+')'); }
+    else alert('아임웹 송장 등록에 실패했어요. 아임웹 관리자에서 직접 입력해 주세요.\n\n'+JSON.stringify((data&&(data.error||data.results))||data).slice(0,400));
+  }catch(e){ alert('아임웹 송장 등록 요청 실패: '+(e&&e.message||e)+'\n아임웹 관리자에서 직접 입력해 주세요.'); }
+}
 function imwNote(m){ const el=$('imwStatus'); if(el) el.textContent=m; }
 async function syncImweb(manual){
   const s=db.settings; if(imwBusy) return;
@@ -2093,13 +2105,12 @@ async function syncImweb(manual){
           }
           const p=d.data();
           if(o.cancelled&&['입금대기','예약확정','출시안내'].includes(p.status)){ tx.update(ref,{status:'취소'}); return 'cancel'; }
+          if(o.addr&&!(p.customer&&p.customer.addr)&&p.status!=='주문전환'){ tx.update(ref,{'customer.addr':o.addr,'customer.name':o.name||p.customer.name,'customer.phone':fmtPhone(o.phone||'')||p.customer.phone}); }
           if(o.paid&&p.status==='입금대기'){ tx.update(ref,{status:'예약확정',pay:String(p.pay||'').replace('(입금대기)',''),smsPre:true}); return p.smsPre?'confirm':'confirm+send'; }
           return '';
         });
         if(act.startsWith('new')) added++; if(act.startsWith('confirm')) confirmed++; if(act==='cancel') cancelled++;
-        if(act.endsWith('+send')){ const st=db.settings; const cust={name:o.name||'',phone:o.phone||''};
-          if(st.kakaoOnPre) sendAlim(cust.phone, st.kakaoTplPre, {customer:cust,no:'IMW-'+o.no,ts:o.ts||nowLocal(),items:o.items,courier:''}, '', '사전예약(아임웹)');
-          else alimNote('사전예약(아임웹)',cust.phone,'⏭ 설정에서 "사전예약 확정 시 발송"이 꺼져 있음'); }
+        /* 아임웹 건은 아임웹이 자체 알림을 보내므로 솔라피 알림톡을 보내지 않음 */
       }
     }
     imwNote('마지막 확인 '+nowLocal().slice(11,16)+' · 새 예약 '+added+'건 · 입금확인 '+confirmed+'건'+(cancelled?' · 취소 '+cancelled+'건':''));
@@ -2246,8 +2257,9 @@ function cycleShip(id){
   if(o.ship==='발송완료'){ o.ship='상품준비'; o.smsShipped=false; saveOrderDoc(o); renderOrders(); renderHome(); return; }
   if(!o.courier&&(db.settings.couriers||[]).length){ alert('택배사를 선택해 주세요.'); return; }
   if(!o.shipDate) o.shipDate=today();
-  if(!(o.tracking||'').trim()&&db.settings.kakaoOnShip&&!o.smsShipped){ if(!confirm('송장번호가 비어 있어요. 이대로 발송완료 처리하면 알림톡에 송장번호가 "추후 안내"로 나갑니다.\n계속할까요? (취소 후 송장번호를 넣고 다시 전환하면 번호가 포함돼요)')) return; }
+  if(!(o.tracking||'').trim()&&db.settings.kakaoOnShip&&!o.smsShipped&&!o.imwebNo){ if(!confirm('송장번호가 비어 있어요. 이대로 발송완료 처리하면 알림톡에 송장번호가 "추후 안내"로 나갑니다.\n계속할까요? (취소 후 송장번호를 넣고 다시 전환하면 번호가 포함돼요)')) return; }
   const was=o.ship; o.ship='발송완료';
+  if(o.imwebNo){ o.smsShipped=true; alimNote('발송완료',o.customer.phone,'⏭ 아임웹 주문 — 아임웹에서 자체 안내'); pushImwebInvoice(o); }
   if(was!=='발송완료' && !o.smsShipped){
     const s=db.settings;
     if(s.kakaoOnShip) sendAlim(o.customer.phone, s.kakaoTplShip, o, '', '발송완료'); else alimNote('발송완료',o.customer.phone,'⏭ 설정에서 "발송완료 시 발송"이 꺼져 있음');
