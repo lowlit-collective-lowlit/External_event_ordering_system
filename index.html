@@ -196,7 +196,7 @@
 </div>
 <div id="loginView" style="display:none; text-align:center; padding:120px 20px;">
   <div class="brand" style="font-size:18px; margin-bottom:6px;">lowlit collective</div>
-  <p style="color:var(--sub); font-size:13px; margin-bottom:28px;">전시 주문관리 플랫폼 · @lowlit.co 계정 전용<br><span style="font-size:11px; color:#bbb;">BUILD 111</span></p>
+  <p style="color:var(--sub); font-size:13px; margin-bottom:28px;">전시 주문관리 플랫폼 · @lowlit.co 계정 전용<br><span style="font-size:11px; color:#bbb;">BUILD 113</span></p>
   <button class="btn btn-dark" style="padding:13px 28px;" onclick="login()">Google 계정으로 로그인</button>
   <p id="loginErr" style="color:var(--red); font-size:12.5px; margin-top:16px;"></p>
 </div>
@@ -670,6 +670,17 @@
         <span id="prePubStatus" style="font-size:11.5px;color:var(--sub);"></span>
       </div>
       <div id="preQrBox" style="display:none;margin-top:10px;"></div>
+      <div style="border-top:1px solid var(--line);margin:14px 0 10px;"></div>
+      <b style="font-size:13.5px;">🔗 아임웹 주문 자동 가져오기</b> <span class="hint">아임웹에서 결제된 사전예약을 예약 목록·매출에 자동 등록하고 알림톡 발송</span>
+      <div class="row" style="margin-top:8px;align-items:flex-end;">
+        <div style="flex:2;"><label class="f">아임웹 릴레이 URL <span style="font-weight:400;color:var(--sub);">(Apps Script 웹 앱 주소 · 전시 공통)</span></label><input type="text" id="imwUrl" placeholder="https://script.google.com/macros/s/.../exec" onchange="saveImwCfg()"></div>
+        <div><label class="f">접속 암호 <span style="font-weight:400;color:var(--sub);">(릴레이의 ACCESS_TOKEN과 동일)</span></label><input type="password" id="imwToken" autocomplete="off" onchange="saveImwCfg()"></div>
+        <div style="max-width:170px;"><label class="f">아임웹 상품번호 <span style="font-weight:400;color:var(--sub);">(이 전시)</span></label><input type="text" id="imwProd" placeholder="예: 198" onchange="saveImwCfg()"></div>
+        <div style="max-width:160px;"><label class="f">수집 시작일</label><input type="date" id="imwFrom" onchange="saveImwCfg()"></div>
+        <div style="max-width:160px;"><label class="f">수집 종료일</label><input type="date" id="imwTo" onchange="saveImwCfg()"></div>
+        <div style="flex:0 0 auto;"><button class="btn btn-line btn-sm" onclick="syncImweb(true)">지금 가져오기</button></div>
+      </div>
+      <div id="imwStatus" style="font-size:11.5px;color:var(--sub);margin-top:4px;">상품번호는 결제 페이지 주소의 idx 값이에요 (shop_view?idx=198 → 198). 여러 개면 쉼표로 구분.</div>
     </div>
 
     <div class="card">
@@ -889,7 +900,7 @@
   </div>
   </section>
 
-  <div class="foot">LOWLIT 전시 주문관리 v1.0 · BUILD 111</div>
+  <div class="foot">LOWLIT 전시 주문관리 v1.0 · BUILD 113</div>
 </div>
 </div>
 
@@ -1079,6 +1090,7 @@ function startApp(u){
     db.orders.forEach(o=>{ if(o.receipt==='현장수령'&&(o.shipFee||0)>0){ o.shipFee=0; saveOrderDoc(o); } });
     if(configReady) renderAll();
   },e=>alert('주문 데이터 오류: '+e.message));
+  setTimeout(()=>syncImweb(false),10000); setInterval(()=>syncImweb(false),180000);
   fs.collection('preorders').onSnapshot(snap=>{
     db.preorders=snap.docs.map(d=>d.data()).sort((a,b)=>(b.ts||'').localeCompare(a.ts||''));
     if(configReady){ if($('tab-pre')&&$('tab-pre').style.display!=='none') renderPre(); try{ renderHome(); }catch(e){} }
@@ -1923,6 +1935,7 @@ function renderPre(){
   if(document.activeElement!==$('preNote')) $('preNote').value=e.preNote||'';
   if(document.activeElement!==$('preBank')) $('preBank').value=e.preBank||'';
   if(document.activeElement!==$('prePayUrl')) $('prePayUrl').value=(e.prePayUrl==null?PRE_PAY_DEFAULT:e.prePayUrl);
+  { const s=db.settings; if(document.activeElement!==$('imwUrl')) $('imwUrl').value=s.imwebRelayUrl||''; if(document.activeElement!==$('imwToken')) $('imwToken').value=s.imwebToken||''; if(document.activeElement!==$('imwProd')) $('imwProd').value=e.preImwebProd||''; if(document.activeElement!==$('imwFrom')) $('imwFrom').value=e.preImwebFrom||''; if(document.activeElement!==$('imwTo')) $('imwTo').value=e.preImwebTo||''; }
   if(document.activeElement!==$('preHours')) $('preHours').value=e.preHours||24;
   if(document.activeElement!==$('preInfo')) $('preInfo').value=e.preInfo||'';
   if(document.activeElement!==$('preImgs')) $('preImgs').value=(e.preImgs||[]).join('\n');
@@ -1946,7 +1959,7 @@ function renderPre(){
   list.forEach(p=>{ const c=tint[p.status]||tint['취소']; const dim=(p.status==='주문전환'||p.status==='취소');
     tb.insertAdjacentHTML('beforeend',`<tr style="${dim?'opacity:.55;background:#f3f3f1;':''}">
       <td><select onchange="setPreStatus('${p.id}',this.value)" ${p.status==='주문전환'?'disabled':''} style="width:auto;font-weight:700;font-size:12px;background:${c[0]};color:${c[1]};border-color:${c[0]};">${PRE_STATUS.filter(s=>s!=='주문전환'||p.status==='주문전환').map(s=>`<option ${s===p.status?'selected':''}>${s}</option>`).join('')}</select></td>
-      <td style="white-space:nowrap;"><b>${esc(p.no)}</b><br><span class="pill ${p.source==='link'?'p-amber':'p-gray'}" style="font-size:10px;">${p.source==='link'?'고객 링크':'현장'}</span>${(p.paidClaim&&p.status==='입금대기')?'<br><span class="pill p-red" style="font-size:10px;margin-top:2px;display:inline-block;">💳 결제완료 신고 · 확인 필요</span>':''}${preOverdue(p)?'<br><span class="pill p-amber" style="font-size:10px;margin-top:2px;display:inline-block;">⏰ 미결제 '+preAgeH(p)+'시간 경과</span>':''}${p.remindTs?'<br><span style="font-size:10px;color:var(--sub);">안내 발송 '+esc(p.remindTs.slice(5,16).replace('T',' '))+'</span>':''}</td>
+      <td style="white-space:nowrap;"><b>${esc(p.no)}</b><br><span class="pill ${p.source==='link'?'p-amber':(p.source==='imweb'?'p-blue':'p-gray')}" style="font-size:10px;">${p.source==='link'?'고객 링크':(p.source==='imweb'?'아임웹':'현장')}</span>${p.imwebNo?'<br><span style="font-size:10px;color:var(--sub);">'+esc(p.imwebNo)+'</span>':''}${(p.paidClaim&&p.status==='입금대기')?'<br><span class="pill p-red" style="font-size:10px;margin-top:2px;display:inline-block;">💳 결제완료 신고 · 확인 필요</span>':''}${preOverdue(p)?'<br><span class="pill p-amber" style="font-size:10px;margin-top:2px;display:inline-block;">⏰ 미결제 '+preAgeH(p)+'시간 경과</span>':''}${p.remindTs?'<br><span style="font-size:10px;color:var(--sub);">안내 발송 '+esc(p.remindTs.slice(5,16).replace('T',' '))+'</span>':''}</td>
       <td style="white-space:nowrap;">${(p.ts||'').slice(5,10)} ${(p.ts||'').slice(11,16)}</td>
       <td><b>${esc(p.customer.name)}</b><br><span style="color:var(--sub);font-size:11.5px;">${esc(p.customer.phone)}</span>${p.rep?'<br><span style="color:var(--sub);font-size:11px;">🧑‍💼 '+esc(p.rep)+'</span>':''}</td>
       <td>${(p.items||[]).map(i=>esc(i.name)+(i.option?'('+esc(i.option)+')':'')+' ×'+i.qty).join('<br>')}</td>
@@ -2002,11 +2015,54 @@ function exportPre(){
   const rows=[['전시','예약번호','접수일시','경로','상태','이름','연락처','주소','제품','옵션','단가','수량','금액','예약합계','결제','담당자','메모','전환 주문번호']];
   const agg={};
   list.slice().sort((a,b)=>(a.ts||'').localeCompare(b.ts||'')).forEach(p=>(p.items||[]).forEach((i,n)=>{
-    rows.push([ev().name,p.no,(p.ts||'').slice(0,16).replace('T',' '),p.source==='link'?'고객 링크':'현장',p.status,p.customer.name,p.customer.phone,p.customer.addr||'',i.name,i.option||'',i.price,i.qty,i.price*i.qty,n===0?p.total:'',p.pay||'',p.rep||'',p.memo||'',p.orderNo||'']);
+    rows.push([ev().name,p.no,(p.ts||'').slice(0,16).replace('T',' '),p.source==='link'?'고객 링크':(p.source==='imweb'?'아임웹 '+(p.imwebNo||''):'현장'),p.status,p.customer.name,p.customer.phone,p.customer.addr||'',i.name,i.option||'',i.price,i.qty,i.price*i.qty,n===0?p.total:'',p.pay||'',p.rep||'',p.memo||'',p.orderNo||'']);
     if(p.status!=='취소'){ const k=i.name+'|'+(i.option||''); if(!agg[k]) agg[k]={name:i.name,option:i.option||'',qty:0,amt:0}; agg[k].qty+=i.qty; agg[k].amt+=i.price*i.qty; } }));
   const ar=[['제품명','옵션','예약수량','예약금액']]; Object.values(agg).forEach(a=>ar.push([a.name,a.option,a.qty,a.amt]));
   const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),'사전예약'); XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(ar),'제품별 집계(취소 제외)');
   XLSX.writeFile(wb,`${ev().name.replace(/[\\/:*?"<>|]/g,'')}_사전예약_${today()}.xlsx`);
+}
+/* ── 아임웹 주문 자동 가져오기 (Apps Script 릴레이 경유) ── */
+function saveImwCfg(){ db.settings.imwebRelayUrl=$('imwUrl').value.trim(); db.settings.imwebToken=$('imwToken').value.trim(); ev().preImwebProd=$('imwProd').value.replace(/[^0-9,]/g,''); ev().preImwebFrom=$('imwFrom').value; ev().preImwebTo=$('imwTo').value; save(); }
+let imwBusy=false;
+function imwNote(m){ const el=$('imwStatus'); if(el) el.textContent=m; }
+async function syncImweb(manual){
+  const s=db.settings; if(imwBusy) return;
+  const evs=db.events.filter(e=>e.preImwebProd&&!e.locked);
+  if(!s.imwebRelayUrl||!s.imwebToken||!evs.length){ if(manual) alert('릴레이 URL, 접속 암호, 아임웹 상품번호를 먼저 입력해 주세요.'); return; }
+  imwBusy=true; if(manual) imwNote('아임웹 주문을 가져오는 중…');
+  let added=0, confirmed=0, cancelled=0;
+  try{
+    for(const e of evs){
+      const u=s.imwebRelayUrl+(s.imwebRelayUrl.indexOf('?')>=0?'&':'?')+'token='+encodeURIComponent(s.imwebToken)+'&prod='+encodeURIComponent(e.preImwebProd)+'&days=30'+(e.preImwebFrom?'&from='+e.preImwebFrom:'')+(e.preImwebTo?'&to='+e.preImwebTo:'');
+      const res=await fetch(u,{method:'GET'}); const data=await res.json();
+      if(!data||data.error) throw new Error((data&&data.error)||'응답 오류');
+      for(const o of (data.orders||[])){
+        if(!o.no||!(o.items||[]).length) continue;
+        { const d=String(o.ts||'').slice(0,10); if(d&&((e.preImwebFrom&&d<e.preImwebFrom)||(e.preImwebTo&&d>e.preImwebTo))) continue; }
+        const ref=fs.collection('preorders').doc('imw_'+String(o.no).replace(/[^A-Za-z0-9_-]/g,''));
+        const act=await fs.runTransaction(async tx=>{
+          const d=await tx.get(ref);
+          if(!d.exists){
+            if(o.cancelled) return '';
+            const p={ id:ref.id, eventId:e.id, no:'IMW-'+o.no, imwebNo:String(o.no), ts:o.ts||nowLocal(), source:'imweb', status:o.paid?'예약확정':'입금대기',
+              customer:{name:o.name||'',phone:fmtPhone(o.phone||''),addr:o.addr||''}, items:o.items.map(i=>({pid:'imw'+(i.prodNo||''),name:i.name||'',option:i.option||'',price:+i.price||0,qty:+i.qty||1})),
+              total:+o.total||o.items.reduce((a,i)=>a+(+i.price||0)*(+i.qty||1),0), pay:(o.payType||'아임웹')+(o.paid?'':'(입금대기)'), rep:'', memo:o.memo||'', smsPre:!!o.paid };
+            tx.set(ref,clean(p)); return o.paid?'new+send':'new';
+          }
+          const p=d.data();
+          if(o.cancelled&&['입금대기','예약확정','출시안내'].includes(p.status)){ tx.update(ref,{status:'취소'}); return 'cancel'; }
+          if(o.paid&&p.status==='입금대기'){ tx.update(ref,{status:'예약확정',pay:String(p.pay||'').replace('(입금대기)',''),smsPre:true}); return p.smsPre?'confirm':'confirm+send'; }
+          return '';
+        });
+        if(act.startsWith('new')) added++; if(act.startsWith('confirm')) confirmed++; if(act==='cancel') cancelled++;
+        if(act.endsWith('+send')){ const st=db.settings; const cust={name:o.name||'',phone:o.phone||''};
+          if(st.kakaoOnPre) sendAlim(cust.phone, st.kakaoTplPre, {customer:cust,no:'IMW-'+o.no,ts:o.ts||nowLocal(),items:o.items,courier:''}, '', '사전예약(아임웹)');
+          else alimNote('사전예약(아임웹)',cust.phone,'⏭ 설정에서 "사전예약 확정 시 발송"이 꺼져 있음'); }
+      }
+    }
+    imwNote('마지막 확인 '+nowLocal().slice(11,16)+' · 새 예약 '+added+'건 · 입금확인 '+confirmed+'건'+(cancelled?' · 취소 '+cancelled+'건':''));
+  }catch(err){ imwNote('⚠️ 아임웹 가져오기 실패: '+(err&&err.message||err)); if(manual) alert('아임웹 가져오기 실패\n'+(err&&err.message||err)); }
+  imwBusy=false;
 }
 /* ── 고객용 공개 사전예약 화면 (?pre=전시ID · 로그인 없음) ── */
 let ppData=null, ppEid='';
