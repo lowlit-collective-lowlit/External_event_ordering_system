@@ -196,7 +196,7 @@
 </div>
 <div id="loginView" style="display:none; text-align:center; padding:120px 20px;">
   <div class="brand" style="font-size:18px; margin-bottom:6px;">lowlit collective</div>
-  <p style="color:var(--sub); font-size:13px; margin-bottom:28px;">전시 주문관리 플랫폼 · @lowlit.co 계정 전용<br><span style="font-size:11px; color:#bbb;">BUILD 113</span></p>
+  <p style="color:var(--sub); font-size:13px; margin-bottom:28px;">전시 주문관리 플랫폼 · @lowlit.co 계정 전용<br><span style="font-size:11px; color:#bbb;">BUILD 115</span></p>
   <button class="btn btn-dark" style="padding:13px 28px;" onclick="login()">Google 계정으로 로그인</button>
   <p id="loginErr" style="color:var(--red); font-size:12.5px; margin-top:16px;"></p>
 </div>
@@ -220,7 +220,7 @@
     <button data-tab="home" class="on" onclick="showTab('home')">🏠 홈</button>
     <button data-tab="cust" onclick="showTab('cust')">🧾 주문서 작성</button>
     <button data-tab="list" onclick="showTab('list')">📦 주문목록</button>
-    <button data-tab="pre" onclick="showTab('pre')">🗓️ 사전예약</button>
+    <button data-tab="pre" onclick="showTab('pre')">🗓️ 사전예약 수집(웹)</button>
     <button data-tab="stock" onclick="showTab('stock')">🗃️ 재고현황</button>
     <button data-tab="prod" onclick="showTab('prod')">📋 제품관리</button>
     <button data-tab="sim" onclick="showTab('sim')">🧪 시뮬레이션</button>
@@ -382,7 +382,7 @@
       </h2>
       <div class="scroll-x">
       <table>
-        <thead><tr><th>색상</th><th>제품명</th><th>옵션</th><th class="num">정가</th><th class="num">판매가</th><th class="num">배송비</th><th class="num">준비수량</th><th>고객화면 노출</th><th></th></tr></thead>
+        <thead><tr><th>색상</th><th>제품명</th><th>옵션</th><th class="num">정가</th><th class="num">판매가</th><th class="num">배송비</th><th class="num">준비수량</th><th>고객화면 노출</th><th>사전예약</th><th></th></tr></thead>
         <tbody id="prodRows"></tbody>
       </table>
       </div>
@@ -651,8 +651,8 @@
   <!-- ── 시뮬레이션 탭 ── -->
   <section id="tab-pre" style="display:none;">
     <div class="card">
-      <h2>🗓️ 사전예약 <span class="hint" id="preEvName"></span></h2>
-      <p style="font-size:12px;color:var(--sub);margin-bottom:10px;">예약 제품은 아래 <b>예약 제품 등록</b>에서 따로 관리합니다(일반 제품·재고와 별개). 사전예약은 전액 선결제라 <b>예약확정</b>되면 매출(홈·담당자별 판매)에 바로 잡히고, 출시 후 <b>주문 전환</b>하면 주문목록·재고·출고로 넘어가요.</p>
+      <h2>🗓️ 사전예약 수집(웹) <span class="hint" id="preEvName"></span></h2>
+      <p style="font-size:12px;color:var(--sub);margin-bottom:10px;"><b>부스 현장</b>: 제품관리에서 '사전예약'을 켠 제품을 <b>주문서 작성</b>에서 평소처럼 주문받으면 됩니다(주문목록·매출에 바로 반영, 사전예약 알림톡 발송). <b>온라인(QR)</b>: 아임웹에서 결제된 주문이 아래 목록에 자동으로 들어오고, 출시 후 <b>주문 전환</b>하면 주문목록·출고로 넘어가요.</p>
       <div class="row">
         <div><label class="f">출시·발송 예정 안내 <span style="font-weight:400;color:var(--sub);">(고객 화면에 표시)</span></label><input type="text" id="preNote" placeholder="예: 1월 말 출시 예정 · 출시 후 순차 발송" onchange="savePreCfg()"></div>
         <div><label class="f">입금 계좌 안내 <span style="font-weight:400;color:var(--sub);">(선택 · 계좌이체도 받을 때)</span></label><input type="text" id="preBank" placeholder="예: 국민 000-00-0000 로우리트콜렉티브" onchange="savePreCfg()"></div>
@@ -683,7 +683,7 @@
       <div id="imwStatus" style="font-size:11.5px;color:var(--sub);margin-top:4px;">상품번호는 결제 페이지 주소의 idx 값이에요 (shop_view?idx=198 → 198). 여러 개면 쉼표로 구분.</div>
     </div>
 
-    <div class="card">
+    <div class="card" style="display:none;">
       <h2>🎁 예약 제품 등록 <span class="hint">현장 등록·고객 예약 화면에 나오는 제품</span></h2>
       <div class="row" style="align-items:flex-end;">
         <div style="flex:1.5;"><label class="f">제품명 *</label><input type="text" id="ppdName" placeholder="예: 드롭램프 L"></div>
@@ -697,7 +697,7 @@
       <div class="empty" id="ppdEmpty" style="display:none;">등록된 예약 제품이 없습니다.</div>
     </div>
 
-    <div class="card">
+    <div class="card" style="display:none;">
       <h2>✍️ 현장 예약 등록</h2>
       <div class="row">
         <div><label class="f">이름 *</label><input type="text" id="pvName"></div>
@@ -900,7 +900,7 @@
   </div>
   </section>
 
-  <div class="foot">LOWLIT 전시 주문관리 v1.0 · BUILD 113</div>
+  <div class="foot">LOWLIT 전시 주문관리 v1.0 · BUILD 115</div>
 </div>
 </div>
 
@@ -1256,6 +1256,7 @@ function editField(id,field,v){
   save(); renderAll(false);
 }
 function editShip(id,v){ const p=ev().products.find(p=>p.id===id); if(p){ p.ship=Math.max(0,+v||0); save(); } }
+function togglePreorder(id){ const p=ev().products.find(p=>p.id===id); p.preorder=!p.preorder; save(); renderProducts(); }
 function toggleVisible(id){ const p=ev().products.find(p=>p.id===id); p.visible=p.visible===false?true:false; save(); renderProducts(); }
 function renderProducts(){
   $('prodEvName').textContent='· '+ev().name;
@@ -1271,6 +1272,7 @@ function renderProducts(){
       <td class="num"><input type="number" value="${p.ship||0}" min="0" style="width:80px;text-align:right;" onchange="editField('${p.id}','ship',this.value)"></td>
       <td class="num"><input type="number" value="${p.stock}" min="0" style="width:80px;text-align:right;" onchange="editField('${p.id}','stock',this.value)"></td>
       <td><span class="pill ${p.visible===false?'p-gray':'p-green'}" style="cursor:pointer;" onclick="toggleVisible('${p.id}')">${p.visible===false?'숨김':'노출'}</span></td>
+      <td><span class="pill ${p.preorder?'p-blue':'p-gray'}" style="cursor:pointer;" onclick="togglePreorder('${p.id}')" title="켜면 이 제품 주문은 사전예약으로 처리 (사전예약 알림톡 발송)">${p.preorder?'🗓️ 사전예약':'-'}</span></td>
       <td style="white-space:nowrap;"><button class="btn btn-line btn-sm" onclick="moveProduct('${p.id}',-1)" title="위로">▲</button> <button class="btn btn-line btn-sm" onclick="moveProduct('${p.id}',1)" title="아래로">▼</button> <button class="btn btn-red btn-sm" onclick="delProduct('${p.id}')">삭제</button></td></tr>`);
   });
 }
@@ -1480,7 +1482,7 @@ function renderHome(){
   $('stOrdersToday').textContent='오늘 '+tOs.length+'건';
   { const pa=preSalesAmt(), pt=preSalesAmt(null,today());
     $('stSales').textContent=fmt(os.filter(o=>!o.preId).reduce((s,o)=>s+paid(o),0)+pa)+'원';
-    $('stSalesToday').textContent='오늘 '+fmt(tOs.filter(o=>!o.preId).reduce((s,o)=>s+paid(o),0)+pt)+'원'+(pa?' · 사전예약 '+fmt(pa)+'원 포함':''); }
+    $('stSalesToday').textContent='오늘 '+fmt(tOs.filter(o=>!o.preId).reduce((s,o)=>s+paid(o),0)+pt)+'원'+(pa?' (웹 사전예약 '+fmt(pa)+'원 포함)':''); }
   $('stShip').textContent=os.filter(o=>o.receipt!=='현장수령'&&o.ship!=='발송완료').length+'건';
   const totStock=ev().products.reduce((s,p)=>s+p.stock,0);
   const totOrdered=ev().products.reduce((s,p)=>s+orderedQty(p.id),0);
@@ -1594,7 +1596,7 @@ function kpChg(){ onReceiptChange(); }
 function renderCustProducts(){
   if(!ev()) return;
   renderOptIn();
-  { const pl=preProducts(); if($('kPreCf')){ $('kPreCf').style.display=pl.length?'':'none'; $('kPreBox').innerHTML=pl.length?prodQtyRows(pl,'kp','kpChg'):''; } }
+  { const pl=[]; if($('kPreCf')){ $('kPreCf').style.display=pl.length?'':'none'; $('kPreBox').innerHTML=pl.length?prodQtyRows(pl,'kp','kpChg'):''; } }
   const box=$('kProducts'); box.innerHTML='';
   const ps=ev().products.filter(p=>p.visible!==false);
   if(!ps.length){
@@ -1609,7 +1611,7 @@ function renderCustProducts(){
     const opts=list.map(p=>`<div class="opt-row" style="padding-left:8px;">
       <input type="checkbox" id="kc_${p.id}" data-grp="${gi}" onchange="$('kq_${p.id}').style.visibility=this.checked?'visible':'hidden';updateCustSummary()">
       <span style="display:inline-block;width:22px;height:22px;border-radius:5px;border:1px solid #ccc;background:${p.color||'#e0e0e0'};flex-shrink:0;"></span>
-      <label for="kc_${p.id}" style="font-weight:400;">${esc(p.option||gName)} · ${p.listPrice>p.price?`<span style="color:#aaa;text-decoration:line-through;">${fmt(p.listPrice)}원</span> `:''}${fmt(p.price)}원${p.ship?` <span style="font-size:11.5px;color:var(--sub);">(배송비 ${fmt(p.ship)}원)</span>`:''} <span style="font-size:11.5px;color:${remain(p)>0?(remain(p)<=p.stock*0.2?'var(--amber)':'var(--sub)'):'var(--red)'};">· ${remain(p)>0?'잔여 '+remain(p)+'개':'재고 소진'+(remain(p)<0?' (추가생산 '+(-remain(p))+'개)':'')}</span></label>
+      <label for="kc_${p.id}" style="font-weight:400;">${esc(p.option||gName)}${p.preorder?' <span class="pill p-blue" style="font-size:10px;">사전예약</span>':''} · ${p.listPrice>p.price?`<span style="color:#aaa;text-decoration:line-through;">${fmt(p.listPrice)}원</span> `:''}${fmt(p.price)}원${p.ship?` <span style="font-size:11.5px;color:var(--sub);">(배송비 ${fmt(p.ship)}원)</span>`:''} <span style="font-size:11.5px;color:${remain(p)>0?(remain(p)<=p.stock*0.2?'var(--amber)':'var(--sub)'):'var(--red)'};">· ${remain(p)>0?'잔여 '+remain(p)+'개':'재고 소진'+(remain(p)<0?' (추가생산 '+(-remain(p))+'개)':'')}</span></label>
       <input type="number" class="qty" id="kq_${p.id}" min="1" value="1" style="visibility:hidden;" title="수량" oninput="updateCustSummary()" onchange="updateCustSummary()">
     </div>`).join('');
     box.insertAdjacentHTML('beforeend',`<div style="border:1.5px solid #e3e3df;border-radius:8px;margin-bottom:8px;overflow:hidden;">
@@ -1642,7 +1644,7 @@ function collectItems(){
     const c=$('kc_'+p.id);
     if(c&&c.checked){
       const q=Math.max(1,+($('kq_'+p.id)?.value||1));
-      items.push({pid:p.id,name:p.name,option:p.option,price:p.price,listPrice:p.listPrice||0,ship:p.ship||0,qty:q});
+      items.push(Object.assign({pid:p.id,name:p.name,option:p.option,price:p.price,listPrice:p.listPrice||0,ship:p.ship||0,qty:q},p.preorder?{pre:true}:{}));
     }
   });
   return items;
@@ -1677,6 +1679,7 @@ function updateCustSummary(){
   const box=$('kSummary'); if(!box) return;
   if(!ev()) return;
   updateGroupBadges();
+  if(typeof refreshAddrFields==='function') refreshAddrFields();
   const items=collectItems();
   const total=items.reduce((s,i)=>s+i.price*i.qty,0);
   const promo=computePromo(items);
@@ -1698,12 +1701,13 @@ function updateCustSummary(){
     ${preSum?`<div style="display:flex;justify-content:space-between;color:var(--blue);margin-top:6px;"><span>🗓️ 사전예약 (${preIt.reduce((s,i)=>s+i.qty,0)}개 · 별도 접수)</span><b>+${fmt(preSum)}원</b></div>
     <div style="display:flex;justify-content:space-between;font-size:15px;"><span><b>총 결제 (주문 + 사전예약)</b></span><b>${fmt(final+preSum)}원</b></div>`:''}`;
 }
-function onReceiptChange(){
+function onReceiptChange(){ refreshAddrFields(); if(typeof updateCustSummary==='function') updateCustSummary(); }
+function refreshAddrFields(){
   const r=document.querySelector('input[name="kReceipt"]:checked');
-  const pickup=r&&r.value==='현장수령';
-  const needAddr=kpItems().length>0;
+  let pickup=r&&r.value==='현장수령';
+  const needAddr=(typeof collectItems==='function')&&collectItems().some(i=>i.pre);
+  if($('kr2')){ $('kr2').disabled=needAddr; const lb=$('kr2').closest('label'); if(lb){ lb.style.opacity=needAddr?'.4':''; lb.title=needAddr?'사전예약 제품은 배송만 가능합니다':''; } if(needAddr&&$('kr2').checked&&$('kr1')){ $('kr1').checked=true; pickup=false; } }
   ['kNameCf','kPhoneCf','kAddrCf','kHopeCf','kShipMemoCf','kNoticeCf'].forEach(id=>{ const el=$(id); if(el) el.style.display=(pickup&&!(needAddr&&['kNameCf','kPhoneCf','kAddrCf'].includes(id)))?'none':''; });
-  if(typeof updateCustSummary==='function') updateCustSummary();
 }
 function resetCustForm(){
   ['kName','kPhone','kZip','kAddr','kAddr2','kHopeDate','kShipMemo','kEtc','kPayEtc','kStaffMemo','kDiscount'].forEach(i=>{ if($(i)) $(i).value=''; });
@@ -1742,6 +1746,8 @@ async function submitCustOrder(){
   const items=collectItems();
   const etc=$('kEtcChk').checked?$('kEtc').value.trim():'';
   if(!items.length&&!etc){ alert('구매품을 선택해 주세요.' + (kpItems().length?'\n(사전예약만 받는 경우는 🗓️ 사전예약 탭에서 등록해 주세요.)':'')); return; }
+  const hasPre=items.some(i=>i.pre);
+  if(hasPre&&(!name||!phone||!$('kAddr').value.trim())){ alert('사전예약 제품이 포함되어 있어 이름, 연락처, 주소가 필요합니다.\n(출시 후 배송에 사용돼요)'); return; }
   const preItems=kpItems();
   if(preItems.length&&(!name||!phone||!$('kAddr').value.trim())){ alert('사전예약을 함께 접수하려면 이름, 연락처, 주소가 필요합니다.\n(출시 후 배송에 사용돼요)'); return; }
   const payR=document.querySelector('input[name="kPay"]:checked');
@@ -1792,9 +1798,9 @@ async function submitCustOrder(){
     discount:Math.max(0,+$('kDiscount').value||0),
     shipFee:orderShip,
     customer:{name,phone,email:'',addr},
-    receipt, giftShip:$('kGiftShip').checked, hopeDate:$('kHopeDate').value, shipMemo:$('kShipMemo').value.trim(), pay, ship:'상품준비', consent:true, noticeAgree:true,
+    receipt:(hasPre?'배송':receipt), hasPre, giftShip:$('kGiftShip').checked, hopeDate:$('kHopeDate').value, shipMemo:$('kShipMemo').value.trim(), pay, ship:'상품준비', consent:true, noticeAgree:true,
     rep, shipNotice:$('kShipNotice').value.trim(),
-    staffMemo:$('kStaffMemo').value.trim(), memoBad:'', memoWhy:''
+    staffMemo:((hasPre?'🗓️ 사전예약 제품 포함'+(receipt==='현장수령'?' · 일반 제품은 현장수령':'')+' ':'')+$('kStaffMemo').value.trim()).trim(), memoBad:'', memoWhy:''
   };
   if(preItems.length){
     const pp={ id:'p'+Date.now()+Math.random().toString(36).slice(2,5), eventId:db.currentEventId, no:preNo(), ts:nowLocal(), source:'staff', status:'예약확정',
@@ -1869,7 +1875,7 @@ function renderOrders(){
   const tb=$('orderRows'); tb.innerHTML='';
   $('orderEmpty').style.display=list.length?'none':'';
   list.forEach(o=>{
-    const items=o.items.map(i=>`${esc(i.name)}${i.option?'('+esc(i.option)+')':''}${i.gift?'🎁':''} ×${i.qty}`).join('<br>')+(o.etc?`<br>기타: ${esc(o.etc)}`:'');
+    const items=o.items.map(i=>`${esc(i.name)}${i.option?'('+esc(i.option)+')':''}${i.gift?'🎁':''}${i.pre?'🗓️':''} ×${i.qty}`).join('<br>')+(o.etc?`<br>기타: ${esc(o.etc)}`:'');
     const dfltNote=(db.settings.shipNote||DEFAULT_SHIPNOTE||'').trim(); const cNote=(o.shipNotice||'').trim();
     const memo=[cNote&&cNote!==dfltNote&&('🚚 '+cNote), o.shipMemo&&('🚪 '+o.shipMemo), o.staffMemo&&('📌 '+o.staffMemo), o.memoBad&&('😕 '+o.memoBad), o.memoWhy&&('💡 '+o.memoWhy)].filter(Boolean).join('\n');
     const pickup=o.receipt==='현장수령'; const shipped=o.ship==='발송완료';
@@ -1880,7 +1886,7 @@ function renderOrders(){
     tb.insertAdjacentHTML('beforeend',`<tr style="${done?'background:#f3f3f1;color:#9a9a9a;opacity:.6;':(o.hopeDate?'background:#fff3df;':'')}">
       <td><input type="checkbox" class="omChk" data-id="${o.id}" ${selOrders.has(o.id)?'checked':''} onchange="toggleSel('${o.id}',this.checked)" style="width:15px;height:15px;"></td>
       <td>${pickup?'':`<button class="btn btn-line btn-sm" style="padding:2px 7px;" onclick="toggleShipPanel('${o.id}')" title="박스·송장 정보">${open?'▴':'▾'}</button>`}</td>
-      <td style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${esc(o.no)}"><b>${noHtml}</b>${shipped?'<br><span class="pill p-blue" style="font-size:10px;margin-top:2px;display:inline-block;">발송완료</span>':''}${o.hopeDate?'<br><span class="pill p-amber" style="margin-top:3px;display:inline-block;white-space:nowrap;">🗓️ 희망 '+o.hopeDate.slice(5)+'</span>':''}${o.giftShip?'<br><span class="pill" style="background:#efe3ff;color:#6b3fa0;margin-top:2px;display:inline-block;white-space:nowrap;font-size:10px;padding:2px 6px;">🎁📦 택배</span>':''}</td>
+      <td style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${esc(o.no)}"><b>${noHtml}</b>${o.hasPre?'<br><span class="pill p-blue" style="font-size:10px;margin-top:2px;display:inline-block;">🗓️ 사전예약</span>':''}${shipped?'<br><span class="pill p-blue" style="font-size:10px;margin-top:2px;display:inline-block;">발송완료</span>':''}${o.hopeDate?'<br><span class="pill p-amber" style="margin-top:3px;display:inline-block;white-space:nowrap;">🗓️ 희망 '+o.hopeDate.slice(5)+'</span>':''}${o.giftShip?'<br><span class="pill" style="background:#efe3ff;color:#6b3fa0;margin-top:2px;display:inline-block;white-space:nowrap;font-size:10px;padding:2px 6px;">🎁📦 택배</span>':''}</td>
       <td style="white-space:nowrap;">${o.ts.slice(5,10)} ${o.ts.slice(11,16)}</td>
       <td><b>${esc(o.customer.name)||'🏬 현장수령'}</b>${o.customer.phone?'<br><span style="color:var(--sub);font-size:11.5px;white-space:nowrap;">'+esc(o.customer.phone)+'</span>':''}${o.rep?'<br><span style="color:var(--sub);font-size:11px;white-space:nowrap;">🧑‍💼 '+esc(o.rep)+'</span>':''}</td>
       <td style="line-height:1.5;">${items}</td>
@@ -2162,7 +2168,11 @@ function sendAlim(phone,templateId,o,senddate,kind){
   try{ fetch(alimQuery(o,templateId,phone,senddate),{method:'GET',mode:'no-cors'}).then(()=>alimNote(kind,phone,'✅ 요청 보냄'+(senddate?' (예약 '+senddate.slice(0,16)+')':''))).catch(e=>alimNote(kind,phone,'❌ 요청 실패: '+(e&&e.message||e))); }
   catch(e){ alimNote(kind,phone,'❌ 오류: '+(e&&e.message||e)); }
 }
-function sendOrderSms(o){ const s=db.settings; if(!o||!o.customer) return; if(!s.kakaoOnOrder){ alimNote('주문접수',o.customer.phone,'⏭ 설정에서 "주문 접수 시 발송"이 꺼져 있음'); return; } sendAlim(o.customer.phone, s.kakaoTplOrder, o, '', '주문접수'); }
+function sendOrderSms(o){ const s=db.settings; if(!o||!o.customer) return;
+  const pre=(o.items||[]).filter(i=>i.pre&&!i.gift), reg=(o.items||[]).filter(i=>!i.pre&&!i.gift);
+  if(pre.length){ if(s.kakaoOnPre) sendAlim(o.customer.phone, s.kakaoTplPre, Object.assign({},o,{items:pre}), '', '사전예약'); else alimNote('사전예약',o.customer.phone,'⏭ 설정에서 "사전예약 확정 시 발송"이 꺼져 있음'); }
+  if(reg.length||!pre.length){ if(!s.kakaoOnOrder){ alimNote('주문접수',o.customer.phone,'⏭ 설정에서 "주문 접수 시 발송"이 꺼져 있음'); return; } sendAlim(o.customer.phone, s.kakaoTplOrder, Object.assign({},o,{items:(o.items||[]).filter(i=>!i.pre)}), '', '주문접수'); }
+}
 function testAlim(){
   const s=db.settings; const miss=[];
   if(!s.kakaoRelayUrl) miss.push('릴레이 URL');
