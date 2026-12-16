@@ -178,6 +178,7 @@
   <div style="font-size:24px;font-weight:800;letter-spacing:-1px;">lowlit.</div>
   <h1 id="ppTitle" style="font-size:20px;margin:14px 0 6px;">사전예약</h1>
   <div id="ppNote" style="font-size:13.5px;color:#555;line-height:1.7;margin-bottom:18px;"></div>
+  <div id="ppInfo" style="margin-bottom:18px;"></div>
   <div id="ppBody">
     <div class="cf"><label>이름 <span class="req">*</span></label><input type="text" id="ppName" autocomplete="name"></div>
     <div class="cf"><label>연락처 <span class="req">*</span></label><input type="tel" id="ppPhone" placeholder="010-0000-0000" oninput="this.value=fmtPhone(this.value)"></div>
@@ -191,15 +192,11 @@
     <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.6;margin-bottom:16px;cursor:pointer;"><input type="checkbox" id="ppConsent" style="width:17px;height:17px;margin-top:2px;"> <span>예약 접수·안내·배송을 위한 개인정보(이름, 연락처, 주소) 수집 및 이용에 동의합니다.</span></label>
     <button class="btn btn-dark" style="width:100%;padding:14px;font-size:15px;" id="ppSubmit" onclick="submitPrePublic()">사전예약 신청</button>
   </div>
-  <div id="ppDone" style="display:none;text-align:center;padding:40px 0;">
-    <div style="font-size:40px;">✅</div>
-    <h2 style="margin:10px 0;">사전예약이 접수되었습니다</h2>
-    <div id="ppDoneMsg" style="font-size:14px;color:#444;line-height:1.8;"></div>
-  </div>
+  <div id="ppDone" style="display:none;padding:10px 0 30px;"></div>
 </div>
 <div id="loginView" style="display:none; text-align:center; padding:120px 20px;">
   <div class="brand" style="font-size:18px; margin-bottom:6px;">lowlit collective</div>
-  <p style="color:var(--sub); font-size:13px; margin-bottom:28px;">전시 주문관리 플랫폼 · @lowlit.co 계정 전용<br><span style="font-size:11px; color:#bbb;">BUILD 105</span></p>
+  <p style="color:var(--sub); font-size:13px; margin-bottom:28px;">전시 주문관리 플랫폼 · @lowlit.co 계정 전용<br><span style="font-size:11px; color:#bbb;">BUILD 111</span></p>
   <button class="btn btn-dark" style="padding:13px 28px;" onclick="login()">Google 계정으로 로그인</button>
   <p id="loginErr" style="color:var(--red); font-size:12.5px; margin-top:16px;"></p>
 </div>
@@ -385,7 +382,7 @@
       </h2>
       <div class="scroll-x">
       <table>
-        <thead><tr><th>색상</th><th>제품명</th><th>옵션</th><th class="num">정가</th><th class="num">판매가</th><th class="num">배송비</th><th class="num">준비수량</th><th>고객화면 노출</th><th>예약</th><th></th></tr></thead>
+        <thead><tr><th>색상</th><th>제품명</th><th>옵션</th><th class="num">정가</th><th class="num">판매가</th><th class="num">배송비</th><th class="num">준비수량</th><th>고객화면 노출</th><th></th></tr></thead>
         <tbody id="prodRows"></tbody>
       </table>
       </div>
@@ -572,7 +569,7 @@
       <label class="consent" style="cursor:pointer;display:flex;gap:8px;align-items:center;"><input type="checkbox" id="kakaoOnOrder"><span><b>주문 접수 시</b> 고객에게 발송</span></label>
       <div class="row" style="margin-top:4px;"><div style="max-width:360px;"><label class="f">주문완료 템플릿 ID</label><input type="text" id="kakaoTplOrder" placeholder="KA01TP..." onchange="saveSettings()"></div></div>
       <label class="consent" style="cursor:pointer;display:flex;gap:8px;align-items:center;margin-top:10px;"><input type="checkbox" id="kakaoOnPre" onchange="saveSettings()"><span><b>사전예약 확정 시</b> 고객에게 발송</span></label>
-      <div class="row" style="margin-top:4px;"><div style="max-width:360px;"><label class="f">사전예약 템플릿 ID</label><input type="text" id="kakaoTplPre" placeholder="KA01TP..." onchange="saveSettings()"></div></div>
+      <div class="row" style="margin-top:4px;"><div style="max-width:360px;"><label class="f">사전예약 확정 템플릿 ID</label><input type="text" id="kakaoTplPre" placeholder="KA01TP..." onchange="saveSettings()"></div><div style="max-width:360px;"><label class="f">사전예약 미결제 안내 템플릿 ID</label><input type="text" id="kakaoTplPreRemind" placeholder="KA01TP..." onchange="saveSettings()"></div></div>
       <label class="consent" style="cursor:pointer;display:flex;gap:8px;align-items:center;margin-top:10px;"><input type="checkbox" id="kakaoOnShip"><span><b>발송완료로 변경 시</b> 고객에게 발송</span></label>
       <div class="row" style="margin-top:4px;"><div style="max-width:360px;"><label class="f">출고안내 템플릿 ID</label><input type="text" id="kakaoTplShip" placeholder="KA01TP..." onchange="saveSettings()"></div></div>
       <label class="consent" style="cursor:pointer;display:flex;gap:8px;align-items:center;margin-top:10px;"><input type="checkbox" id="kakaoOnReview"><span><b>발송 3일 뒤</b> 리뷰 독려 (예약발송)</span></label>
@@ -655,11 +652,16 @@
   <section id="tab-pre" style="display:none;">
     <div class="card">
       <h2>🗓️ 사전예약 <span class="hint" id="preEvName"></span></h2>
-      <p style="font-size:12px;color:var(--sub);margin-bottom:10px;">예약 대상 제품은 <b>제품관리</b>에서 '예약' 칸을 켜면 됩니다. 사전예약은 전액 선결제이고, <b>주문으로 전환</b>해야 주문목록·매출·재고에 잡혀요.</p>
+      <p style="font-size:12px;color:var(--sub);margin-bottom:10px;">예약 제품은 아래 <b>예약 제품 등록</b>에서 따로 관리합니다(일반 제품·재고와 별개). 사전예약은 전액 선결제라 <b>예약확정</b>되면 매출(홈·담당자별 판매)에 바로 잡히고, 출시 후 <b>주문 전환</b>하면 주문목록·재고·출고로 넘어가요.</p>
       <div class="row">
         <div><label class="f">출시·발송 예정 안내 <span style="font-weight:400;color:var(--sub);">(고객 화면에 표시)</span></label><input type="text" id="preNote" placeholder="예: 1월 말 출시 예정 · 출시 후 순차 발송" onchange="savePreCfg()"></div>
-        <div><label class="f">입금 계좌 안내 <span style="font-weight:400;color:var(--sub);">(고객 링크 예약 시 표시)</span></label><input type="text" id="preBank" placeholder="예: 국민 000-00-0000 로우리트콜렉티브" onchange="savePreCfg()"></div>
+        <div><label class="f">입금 계좌 안내 <span style="font-weight:400;color:var(--sub);">(선택 · 계좌이체도 받을 때)</span></label><input type="text" id="preBank" placeholder="예: 국민 000-00-0000 로우리트콜렉티브" onchange="savePreCfg()"></div>
       </div>
+      <div class="row">
+        <div><label class="f">제품 소개 <span style="font-weight:400;color:var(--sub);">(고객 예약 화면 상단에 표시)</span></label><textarea id="preInfo" style="min-height:70px;" placeholder="제품 설명, 구성, 사이즈, 유의사항 등" onchange="savePreCfg()"></textarea></div>
+        <div><label class="f">제품 이미지 주소 <span style="font-weight:400;color:var(--sub);">(여러 장이면 줄바꿈으로 구분)</span></label><textarea id="preImgs" style="min-height:70px;" placeholder="https://.../image1.jpg" onchange="savePreCfg()"></textarea></div>
+      </div>
+      <div class="row"><div style="max-width:220px;"><label class="f">결제 기한 (시간)</label><input type="number" id="preHours" min="1" placeholder="24" onchange="savePreCfg()"></div><div><label class="f">결제 링크 (아임웹) <span style="font-weight:400;color:var(--sub);">(고객이 예약 작성 후 이 주소로 이동해 결제)</span></label><input type="text" id="prePayUrl" placeholder="https://... 아임웹 결제 상품 주소" onchange="savePreCfg()"></div></div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px;">
         <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;"><input type="checkbox" id="preOpen" onchange="savePreCfg()" style="width:16px;height:16px;accent-color:#111;"> <b>고객용 링크 열기</b></label>
         <input type="text" id="preLink" readonly style="flex:1;min-width:220px;background:#f5f5f3;font-size:12px;">
@@ -668,6 +670,20 @@
         <span id="prePubStatus" style="font-size:11.5px;color:var(--sub);"></span>
       </div>
       <div id="preQrBox" style="display:none;margin-top:10px;"></div>
+    </div>
+
+    <div class="card">
+      <h2>🎁 예약 제품 등록 <span class="hint">현장 등록·고객 예약 화면에 나오는 제품</span></h2>
+      <div class="row" style="align-items:flex-end;">
+        <div style="flex:1.5;"><label class="f">제품명 *</label><input type="text" id="ppdName" placeholder="예: 드롭램프 L"></div>
+        <div><label class="f">옵션/색상</label><input type="text" id="ppdOpt" placeholder="예: 퓨어화이트"></div>
+        <div style="max-width:150px;"><label class="f">예약 판매가 (원) *</label><input type="number" id="ppdPrice" min="0"></div>
+        <div style="flex:0 0 auto;"><button class="btn btn-dark btn-sm" onclick="addPreProduct()">제품 추가</button></div>
+      </div>
+      <div class="scroll-x" style="margin-top:10px;">
+      <table><thead><tr><th>제품명</th><th>옵션/색상</th><th class="num">예약 판매가</th><th class="num">예약 수량</th><th></th></tr></thead><tbody id="ppdRows"></tbody></table>
+      </div>
+      <div class="empty" id="ppdEmpty" style="display:none;">등록된 예약 제품이 없습니다.</div>
     </div>
 
     <div class="card">
@@ -824,6 +840,10 @@
         <div id="kOptIn"></div>
       </div>
 
+      <div class="cf" id="kPreCf" style="display:none;"><label>사전예약 함께 접수 <span style="font-weight:400;color:var(--sub);font-size:12px;">(수량을 넣으면 위 이름·연락처·주소로 사전예약이 같이 등록돼요)</span></label>
+        <div id="kPreBox" style="border:1px solid var(--line);border-radius:8px;padding:4px 10px;background:#f7f9ff;"></div>
+      </div>
+
       <div class="cf" id="kGiftShipCf" style="display:none;"><label>증정품 발송</label>
         <label class="opt-row" style="cursor:pointer;"><input type="checkbox" id="kGiftShip"><span style="font-weight:400;">🎁📦 증정품을 제품과 함께 택배로 발송 (현장 미전달·재고 소진 등)</span></label>
       </div>
@@ -869,7 +889,7 @@
   </div>
   </section>
 
-  <div class="foot">LOWLIT 전시 주문관리 v1.0 · BUILD 105</div>
+  <div class="foot">LOWLIT 전시 주문관리 v1.0 · BUILD 111</div>
 </div>
 </div>
 
@@ -944,7 +964,8 @@ const DEFAULT_NOTICE=`로우리트의 제품은 100% 재활용 플라스틱으�
        match /public/{doc} { allow read: if true; allow write: if staff(); }
        match /preorders/{id} {
          allow create: if staff() || (request.resource.data.source == 'link' && request.resource.data.status == '입금대기');
-         allow read, update, delete: if staff();
+         allow update: if staff() || (resource.data.status == '입금대기' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['paidClaim','paidClaimTs']));
+         allow read, delete: if staff();
        }
        match /{document=**} { allow read, write: if staff(); }
      }
@@ -1060,7 +1081,7 @@ function startApp(u){
   },e=>alert('주문 데이터 오류: '+e.message));
   fs.collection('preorders').onSnapshot(snap=>{
     db.preorders=snap.docs.map(d=>d.data()).sort((a,b)=>(b.ts||'').localeCompare(a.ts||''));
-    if(configReady&&$('tab-pre')&&$('tab-pre').style.display!=='none') renderPre();
+    if(configReady){ if($('tab-pre')&&$('tab-pre').style.display!=='none') renderPre(); try{ renderHome(); }catch(e){} }
   },e=>{ console.warn('사전예약 데이터 오류:',e.message); const el=$('prePubStatus'); if(el) el.textContent='⚠️ Firestore 규칙에 preorders 권한이 필요해요'; });
   fs.collection('cards').onSnapshot(snap=>{
     db.cards=snap.docs.map(d=>d.data()).sort((a,b)=>(b.ts||'').localeCompare(a.ts||''));
@@ -1084,7 +1105,7 @@ function saveSettings(){
   s.kakaoOnOrder=$('kakaoOnOrder').checked; s.kakaoTplOrder=$('kakaoTplOrder').value.trim();
   s.kakaoOnShip=$('kakaoOnShip').checked; s.kakaoTplShip=$('kakaoTplShip').value.trim();
   s.kakaoOnReview=$('kakaoOnReview').checked; s.kakaoTplReview=$('kakaoTplReview').value.trim();
-  if($('kakaoOnPre')){ s.kakaoOnPre=$('kakaoOnPre').checked; s.kakaoTplPre=$('kakaoTplPre').value.trim(); }
+  if($('kakaoOnPre')){ s.kakaoOnPre=$('kakaoOnPre').checked; s.kakaoTplPre=$('kakaoTplPre').value.trim(); s.kakaoTplPreRemind=$('kakaoTplPreRemind').value.trim(); }
   s.geminiKey=$('geminiKey').value.trim();
   s.matCompanyUrl=$('matCompanyUrl').value.trim(); s.matCatalogUrl=$('matCatalogUrl').value.trim(); s.matLookbookUrl=$('matLookbookUrl').value.trim(); s.matCappieUrl=$('matCappieUrl').value.trim(); s.matPresskitUrl=$('matPresskitUrl').value.trim();
   s.mailFairName=$('mailFairName').value.trim(); s.boothPhotoUrl=$('boothPhotoUrl').value.trim();
@@ -1223,7 +1244,6 @@ function editField(id,field,v){
   save(); renderAll(false);
 }
 function editShip(id,v){ const p=ev().products.find(p=>p.id===id); if(p){ p.ship=Math.max(0,+v||0); save(); } }
-function togglePreorder(id){ const p=ev().products.find(p=>p.id===id); p.preorder=!p.preorder; save(); renderProducts(); publishPre(); }
 function toggleVisible(id){ const p=ev().products.find(p=>p.id===id); p.visible=p.visible===false?true:false; save(); renderProducts(); }
 function renderProducts(){
   $('prodEvName').textContent='· '+ev().name;
@@ -1239,7 +1259,6 @@ function renderProducts(){
       <td class="num"><input type="number" value="${p.ship||0}" min="0" style="width:80px;text-align:right;" onchange="editField('${p.id}','ship',this.value)"></td>
       <td class="num"><input type="number" value="${p.stock}" min="0" style="width:80px;text-align:right;" onchange="editField('${p.id}','stock',this.value)"></td>
       <td><span class="pill ${p.visible===false?'p-gray':'p-green'}" style="cursor:pointer;" onclick="toggleVisible('${p.id}')">${p.visible===false?'숨김':'노출'}</span></td>
-      <td><span class="pill ${p.preorder?'p-blue':'p-gray'}" style="cursor:pointer;" onclick="togglePreorder('${p.id}')" title="사전예약 대상 제품">${p.preorder?'예약받음':'-'}</span></td>
       <td style="white-space:nowrap;"><button class="btn btn-line btn-sm" onclick="moveProduct('${p.id}',-1)" title="위로">▲</button> <button class="btn btn-line btn-sm" onclick="moveProduct('${p.id}',1)" title="아래로">▼</button> <button class="btn btn-red btn-sm" onclick="delProduct('${p.id}')">삭제</button></td></tr>`);
   });
 }
@@ -1447,8 +1466,9 @@ function renderHome(){
   const tOs=os.filter(o=>o.ts.slice(0,10)===today());
   $('stOrders').textContent=os.length+'건';
   $('stOrdersToday').textContent='오늘 '+tOs.length+'건';
-  $('stSales').textContent=fmt(os.reduce((s,o)=>s+paid(o),0))+'원';
-  $('stSalesToday').textContent='오늘 '+fmt(tOs.reduce((s,o)=>s+paid(o),0))+'원';
+  { const pa=preSalesAmt(), pt=preSalesAmt(null,today());
+    $('stSales').textContent=fmt(os.filter(o=>!o.preId).reduce((s,o)=>s+paid(o),0)+pa)+'원';
+    $('stSalesToday').textContent='오늘 '+fmt(tOs.filter(o=>!o.preId).reduce((s,o)=>s+paid(o),0)+pt)+'원'+(pa?' · 사전예약 '+fmt(pa)+'원 포함':''); }
   $('stShip').textContent=os.filter(o=>o.receipt!=='현장수령'&&o.ship!=='발송완료').length+'건';
   const totStock=ev().products.reduce((s,p)=>s+p.stock,0);
   const totOrdered=ev().products.reduce((s,p)=>s+orderedQty(p.id),0);
@@ -1488,7 +1508,7 @@ function renderHome(){
     ct.insertAdjacentHTML('beforeend',`<tr ${e.id===db.currentEventId?'style="font-weight:700;"':''}>
       <td>${e.id===db.currentEventId?'▶ ':''}${esc(e.name)}</td>
       <td class="num">${eo.length}건</td>
-      <td class="num">${fmt(eo.reduce((s,o)=>s+paid(o),0))}원</td>
+      <td class="num">${fmt(eo.filter(o=>!o.preId).reduce((s,o)=>s+paid(o),0)+preSalesAmt(e.id))}원</td>
       <td class="num">${eo.filter(o=>o.receipt!=='현장수령'&&o.ship!=='발송완료').length}건</td></tr>`);
   });
   if(typeof renderRepSales==='function') renderRepSales();
@@ -1557,9 +1577,12 @@ function renderOptIn(){
 }
 function optInQty(id){ const el=$('optinq_'+id); const v=el?parseInt(el.value,10):0; return (v>0)?v:0; }
 function optInChecked(){ const s=new Set(); document.querySelectorAll('#kOptIn input[type=checkbox]:checked').forEach(c=>s.add(c.id.replace('optin_',''))); return s; }
+function kpItems(){ return (typeof collectQty==='function'&&$('kPreBox'))?collectQty('kp',preProducts()):[]; }
+function kpChg(){ onReceiptChange(); }
 function renderCustProducts(){
   if(!ev()) return;
   renderOptIn();
+  { const pl=preProducts(); if($('kPreCf')){ $('kPreCf').style.display=pl.length?'':'none'; $('kPreBox').innerHTML=pl.length?prodQtyRows(pl,'kp','kpChg'):''; } }
   const box=$('kProducts'); box.innerHTML='';
   const ps=ev().products.filter(p=>p.visible!==false);
   if(!ps.length){
@@ -1652,23 +1675,28 @@ function updateCustSummary(){
   const pickupSel=((document.querySelector('input[name="kReceipt"]:checked')||{}).value==='현장수령');
   const ship=pickupSel?0:items.reduce((s,i)=>s+(i.ship||0)*i.qty,0);
   const final=total-promo.disc-manual+ship;
+  const preIt=kpItems(), preSum=preIt.reduce((s,i)=>s+i.price*i.qty,0);
   box.innerHTML=`
     <div style="display:flex;justify-content:space-between;"><span>합계 (${qty}개)</span><b>${fmt(total)}원</b></div>
     ${promo.gifts.map(g=>`<div style="display:flex;justify-content:space-between;color:var(--blue);"><span>🎁 ${esc(g.name)}</span><b>증정 ${g.count}개 (0원)</b></div>`).join('')}
     ${promo.disc?`<div style="display:flex;justify-content:space-between;color:var(--red);"><span>🎁 이벤트 할인 (${esc(promo.names.join(', '))})</span><b>-${fmt(promo.disc)}원</b></div>`:''}
     ${manual?`<div style="display:flex;justify-content:space-between;color:var(--red);"><span>현장 할인</span><b>-${fmt(manual)}원</b></div>`:''}
     <div style="display:flex;justify-content:space-between;"><span>배송비 (제품별 합산)</span><b>${ship?fmt(ship)+'원':'없음'}</b></div>
-    <div style="display:flex;justify-content:space-between;border-top:1.5px solid #111;margin-top:4px;padding-top:6px;font-size:15px;"><span><b>결제금액</b></span><b>${fmt(final)}원</b></div>`;
+    <div style="display:flex;justify-content:space-between;border-top:1.5px solid #111;margin-top:4px;padding-top:6px;font-size:15px;"><span><b>결제금액</b></span><b>${fmt(final)}원</b></div>
+    ${preSum?`<div style="display:flex;justify-content:space-between;color:var(--blue);margin-top:6px;"><span>🗓️ 사전예약 (${preIt.reduce((s,i)=>s+i.qty,0)}개 · 별도 접수)</span><b>+${fmt(preSum)}원</b></div>
+    <div style="display:flex;justify-content:space-between;font-size:15px;"><span><b>총 결제 (주문 + 사전예약)</b></span><b>${fmt(final+preSum)}원</b></div>`:''}`;
 }
 function onReceiptChange(){
   const r=document.querySelector('input[name="kReceipt"]:checked');
   const pickup=r&&r.value==='현장수령';
-  ['kNameCf','kPhoneCf','kAddrCf','kHopeCf','kShipMemoCf','kNoticeCf'].forEach(id=>{ const el=$(id); if(el) el.style.display=pickup?'none':''; });
+  const needAddr=kpItems().length>0;
+  ['kNameCf','kPhoneCf','kAddrCf','kHopeCf','kShipMemoCf','kNoticeCf'].forEach(id=>{ const el=$(id); if(el) el.style.display=(pickup&&!(needAddr&&['kNameCf','kPhoneCf','kAddrCf'].includes(id)))?'none':''; });
   if(typeof updateCustSummary==='function') updateCustSummary();
 }
 function resetCustForm(){
   ['kName','kPhone','kZip','kAddr','kAddr2','kHopeDate','kShipMemo','kEtc','kPayEtc','kStaffMemo','kDiscount'].forEach(i=>{ if($(i)) $(i).value=''; });
   giftSig=''; $('kGifts').innerHTML='';
+  document.querySelectorAll('.kpQty').forEach(e=>e.value=0);
   document.querySelectorAll('#kOptIn input').forEach(c=>{ if(c.type==='checkbox') c.checked=false; else c.value=''; });
   closePostcode();
   $('kEtcChk').checked=false; $('kConsent').checked=false; $('kNoticeChk').checked=false;
@@ -1701,7 +1729,9 @@ async function submitCustOrder(){
   if(!rep){ alert('판매 담당자를 선택해 주세요.'); return; }
   const items=collectItems();
   const etc=$('kEtcChk').checked?$('kEtc').value.trim():'';
-  if(!items.length&&!etc){ alert('구매품을 선택해 주세요.'); return; }
+  if(!items.length&&!etc){ alert('구매품을 선택해 주세요.' + (kpItems().length?'\n(사전예약만 받는 경우는 🗓️ 사전예약 탭에서 등록해 주세요.)':'')); return; }
+  const preItems=kpItems();
+  if(preItems.length&&(!name||!phone||!$('kAddr').value.trim())){ alert('사전예약을 함께 접수하려면 이름, 연락처, 주소가 필요합니다.\n(출시 후 배송에 사용돼요)'); return; }
   const payR=document.querySelector('input[name="kPay"]:checked');
   if(!payR){ alert('결제수단을 선택해 주세요.'); return; }
   let pay=payR.value;
@@ -1754,6 +1784,13 @@ async function submitCustOrder(){
     rep, shipNotice:$('kShipNotice').value.trim(),
     staffMemo:$('kStaffMemo').value.trim(), memoBad:'', memoWhy:''
   };
+  if(preItems.length){
+    const pp={ id:'p'+Date.now()+Math.random().toString(36).slice(2,5), eventId:db.currentEventId, no:preNo(), ts:nowLocal(), source:'staff', status:'예약확정',
+      customer:{name,phone,addr}, items:preItems, total:preItems.reduce((s,i)=>s+i.price*i.qty,0), pay, rep, memo:'주문 '+no+' 동시 접수', withOrderNo:no };
+    order.staffMemo=(order.staffMemo?order.staffMemo+' · ':'')+'사전예약 '+pp.no+' 동시 접수 ('+fmt(pp.total)+'원)';
+    try{ preAlim(pp); }catch(e){ console.warn(e); }
+    savePreDoc(pp);
+  }
   db.orders.unshift(order);
   saveOrderDoc(order);
   try{ sendOrderSms(order); }catch(e){ console.warn('알림톡 오류',e); }
@@ -1845,17 +1882,22 @@ function renderOrders(){
   updateSelCount();
 }
 /* ══════════ 사전예약 ══════════ */
+const PRE_PAY_DEFAULT='https://lowlit.co/shop_view?idx=198';
 const PRE_STATUS=['입금대기','예약확정','출시안내','주문전환','취소'];
 let preTab='';
 function preList(){ return (db.preorders||[]).filter(p=>p.eventId===db.currentEventId); }
-function preProducts(){ return ev().products.filter(p=>p.preorder); }
+function preProducts(){ ev().preProducts=ev().preProducts||[]; return ev().preProducts; }
+function addPreProduct(){ const name=$('ppdName').value.trim(), price=Math.max(0,+$('ppdPrice').value||0); if(!name){ alert('제품명을 입력해 주세요.'); return; } if(!price){ alert('예약 판매가를 입력해 주세요.'); return; }
+  preProducts().push({id:'pp'+Date.now(), name, option:$('ppdOpt').value.trim(), price}); $('ppdOpt').value=''; $('ppdPrice').value=''; save(); publishPre(); renderPre(); }
+function editPreProduct(id,f,v){ const p=preProducts().find(x=>x.id===id); if(!p) return; p[f]=(f==='price')?Math.max(0,+v||0):String(v).trim(); save(); publishPre(); renderPre(); }
+function delPreProduct(id){ if(!confirm('이 예약 제품을 삭제할까요? (이미 접수된 예약은 그대로 남아요)')) return; ev().preProducts=preProducts().filter(x=>x.id!==id); save(); publishPre(); renderPre(); }
 function preNo(){ const d=today(); return 'PRE'+d.slice(2,4)+d.slice(5,7)+d.slice(8,10)+'-'+Math.random().toString(36).slice(2,6).toUpperCase(); }
 function preLinkUrl(){ return location.origin+location.pathname+'?pre='+encodeURIComponent(db.currentEventId); }
 function savePreDoc(p){ return fs.collection('preorders').doc(p.id).set(clean(p)).catch(e=>alert('예약 저장 실패: '+e.message)); }
-function savePreCfg(){ const e=ev(); e.preNote=$('preNote').value.trim(); e.preBank=$('preBank').value.trim(); e.preOpen=$('preOpen').checked; save(); publishPre(); }
+function savePreCfg(){ const e=ev(); e.preNote=$('preNote').value.trim(); e.preBank=$('preBank').value.trim(); e.prePayUrl=$('prePayUrl').value.trim(); e.preHours=Math.max(1,+$('preHours').value||24); e.preInfo=$('preInfo').value.trim(); e.preImgs=$('preImgs').value.split(/\n+/).map(x=>x.trim()).filter(x=>/^https:\/\//i.test(x)); e.preOpen=$('preOpen').checked; save(); publishPre(); }
 function publishPre(){
   if(!fs||!ev()) return; const e=ev();
-  const doc={ eventId:e.id, eventName:e.name, open:!!e.preOpen, note:e.preNote||'', bank:e.preBank||'', updated:nowLocal(),
+  const doc={ eventId:e.id, eventName:e.name, open:!!e.preOpen, note:e.preNote||'', bank:e.preBank||'', payUrl:(e.prePayUrl==null?PRE_PAY_DEFAULT:e.prePayUrl), info:e.preInfo||'', imgs:e.preImgs||[], hours:(+e.preHours||24), updated:nowLocal(),
     products:preProducts().map(p=>({pid:p.id,name:p.name,option:p.option||'',price:+p.price||0})) };
   fs.collection('public').doc('pre_'+e.id).set(clean(doc)).then(()=>{ const el=$('prePubStatus'); if(el) el.textContent=(e.preOpen?'🟢 공개 중':'⚪ 닫힘')+' · 제품 '+doc.products.length+'종 게시됨'; })
     .catch(err=>{ const el=$('prePubStatus'); if(el) el.textContent='⚠️ 게시 실패(Firestore 규칙 확인): '+err.message; });
@@ -1880,11 +1922,18 @@ function renderPre(){
   $('preEvName').textContent='· '+e.name;
   if(document.activeElement!==$('preNote')) $('preNote').value=e.preNote||'';
   if(document.activeElement!==$('preBank')) $('preBank').value=e.preBank||'';
+  if(document.activeElement!==$('prePayUrl')) $('prePayUrl').value=(e.prePayUrl==null?PRE_PAY_DEFAULT:e.prePayUrl);
+  if(document.activeElement!==$('preHours')) $('preHours').value=e.preHours||24;
+  if(document.activeElement!==$('preInfo')) $('preInfo').value=e.preInfo||'';
+  if(document.activeElement!==$('preImgs')) $('preImgs').value=(e.preImgs||[]).join('\n');
   $('preOpen').checked=!!e.preOpen; $('preLink').value=preLinkUrl();
   if(!$('prePubStatus').textContent) $('prePubStatus').textContent=e.preOpen?'🟢 공개 중':'⚪ 닫힘';
   const repSel=$('pvRep'), cur=repSel.value; repSel.innerHTML=$('kRep')?$('kRep').innerHTML:''; repSel.value=cur;
   const sig=preProducts().map(p=>p.id+p.name+p.option+p.price).join('|');
   if($('pvProducts').dataset.sig!==sig){ $('pvProducts').innerHTML=prodQtyRows(preProducts(),'pv','pvSum'); $('pvProducts').dataset.sig=sig; pvSum(); }
+  { const q={}; preList().filter(p=>p.status!=='취소').forEach(p=>(p.items||[]).forEach(i=>q[i.pid]=(q[i.pid]||0)+i.qty)); const pl=preProducts();
+    $('ppdEmpty').style.display=pl.length?'none':'';
+    if(!$('ppdRows').contains(document.activeElement)) $('ppdRows').innerHTML=pl.map(p=>`<tr><td><input type="text" value="${esc(p.name)}" style="font-weight:700;" onchange="editPreProduct('${p.id}','name',this.value)"></td><td><input type="text" value="${esc(p.option||'')}" placeholder="-" onchange="editPreProduct('${p.id}','option',this.value)"></td><td class="num"><input type="number" min="0" value="${p.price}" style="width:110px;text-align:right;" onchange="editPreProduct('${p.id}','price',this.value)"></td><td class="num"><b>${q[p.id]||0}</b></td><td><button class="btn btn-red btn-sm" onclick="delPreProduct('${p.id}')">삭제</button></td></tr>`).join(''); }
   let list=preList(); const cnt={}; PRE_STATUS.forEach(s=>cnt[s]=0); list.forEach(p=>cnt[p.status]=(cnt[p.status]||0)+1);
   $('preCount').textContent=list.length?list.length+'건':'';
   $('preTabs').innerHTML=[['','전체',list.length]].concat(PRE_STATUS.map(s=>[s,s,cnt[s]])).map(a=>`<button class="btn btn-sm ${preTab===a[0]?'btn-dark':'btn-line'}" onclick="preTab='${a[0]}';renderPre()">${a[1]} <span style="opacity:.65;">${a[2]}</span></button>`).join('');
@@ -1897,15 +1946,21 @@ function renderPre(){
   list.forEach(p=>{ const c=tint[p.status]||tint['취소']; const dim=(p.status==='주문전환'||p.status==='취소');
     tb.insertAdjacentHTML('beforeend',`<tr style="${dim?'opacity:.55;background:#f3f3f1;':''}">
       <td><select onchange="setPreStatus('${p.id}',this.value)" ${p.status==='주문전환'?'disabled':''} style="width:auto;font-weight:700;font-size:12px;background:${c[0]};color:${c[1]};border-color:${c[0]};">${PRE_STATUS.filter(s=>s!=='주문전환'||p.status==='주문전환').map(s=>`<option ${s===p.status?'selected':''}>${s}</option>`).join('')}</select></td>
-      <td style="white-space:nowrap;"><b>${esc(p.no)}</b><br><span class="pill ${p.source==='link'?'p-amber':'p-gray'}" style="font-size:10px;">${p.source==='link'?'고객 링크':'현장'}</span></td>
+      <td style="white-space:nowrap;"><b>${esc(p.no)}</b><br><span class="pill ${p.source==='link'?'p-amber':'p-gray'}" style="font-size:10px;">${p.source==='link'?'고객 링크':'현장'}</span>${(p.paidClaim&&p.status==='입금대기')?'<br><span class="pill p-red" style="font-size:10px;margin-top:2px;display:inline-block;">💳 결제완료 신고 · 확인 필요</span>':''}${preOverdue(p)?'<br><span class="pill p-amber" style="font-size:10px;margin-top:2px;display:inline-block;">⏰ 미결제 '+preAgeH(p)+'시간 경과</span>':''}${p.remindTs?'<br><span style="font-size:10px;color:var(--sub);">안내 발송 '+esc(p.remindTs.slice(5,16).replace('T',' '))+'</span>':''}</td>
       <td style="white-space:nowrap;">${(p.ts||'').slice(5,10)} ${(p.ts||'').slice(11,16)}</td>
       <td><b>${esc(p.customer.name)}</b><br><span style="color:var(--sub);font-size:11.5px;">${esc(p.customer.phone)}</span>${p.rep?'<br><span style="color:var(--sub);font-size:11px;">🧑‍💼 '+esc(p.rep)+'</span>':''}</td>
       <td>${(p.items||[]).map(i=>esc(i.name)+(i.option?'('+esc(i.option)+')':'')+' ×'+i.qty).join('<br>')}</td>
       <td style="text-align:center;white-space:nowrap;"><b>${fmt(p.total)}원</b></td>
       <td style="text-align:center;white-space:nowrap;"><span class="pill ${p.status==='입금대기'?'p-amber':'p-green'}">${esc(p.pay||'-')}</span></td>
       <td title="${esc((p.customer.addr||'')+' '+(p.memo||''))}"><div class="memo-clamp">${esc([p.customer.addr?'📦 '+p.customer.addr:'',p.memo?'📌 '+p.memo:''].filter(Boolean).join(' / '))||'-'}</div></td>
-      <td style="white-space:nowrap;">${p.status==='주문전환'?'<span style="font-size:11px;color:var(--sub);">전환됨</span>':(p.status==='취소'?'':`<button class="btn btn-dark btn-sm" onclick="convertPre('${p.id}')">주문 전환</button>`)} <button class="btn btn-red btn-sm" onclick="delPre('${p.id}')">✕</button></td></tr>`); });
+      <td style="white-space:nowrap;">${p.status==='주문전환'?'<span style="font-size:11px;color:var(--sub);">전환됨</span>':(p.status==='취소'?'':`<button class="btn btn-dark btn-sm" onclick="convertPre('${p.id}')">주문 전환</button>`)} ${(p.status==='입금대기'&&!p.paidClaim)?`<button class="btn btn-line btn-sm" onclick="remindPre('${p.id}')" title="미결제 안내 알림톡 발송">⏰ 안내</button> `:''}<button class="btn btn-line btn-sm" onclick="printPre('${p.id}')" title="예약 주문서 인쇄">🖨️</button> <button class="btn btn-red btn-sm" onclick="delPre('${p.id}')">✕</button></td></tr>`); });
 }
+function preAgeH(p){ return Math.floor((Date.now()-new Date(p.ts).getTime())/3600000); }
+function preOverdue(p){ return p.status==='입금대기'&&!p.paidClaim&&preAgeH(p)>=(+ev().preHours||24); }
+function remindPre(id){ const p=db.preorders.find(x=>x.id===id); if(!p) return; const s=db.settings;
+  if(!s.kakaoTplPreRemind){ alert('설정 → 알림톡에 "사전예약 미결제 안내 템플릿 ID"를 먼저 넣어주세요.'); return; }
+  if(!confirm(p.customer.name+'님께 미결제 안내 알림톡을 보낼까요?'+(p.remindTs?'\n(이미 '+p.remindTs.slice(5,16).replace('T',' ')+'에 보냈어요)':''))) return;
+  sendAlim(p.customer.phone, s.kakaoTplPreRemind, {customer:p.customer,no:p.no,ts:p.ts,items:p.items,courier:''}, '', '미결제안내'); p.remindTs=nowLocal(); savePreDoc(p); renderPre(); }
 function preAlim(p){ const s=db.settings; if(p.smsPre) return; if(!s.kakaoOnPre){ alimNote('사전예약',p.customer.phone,'⏭ 설정에서 "사전예약 확정 시 발송"이 꺼져 있음'); return; }
   sendAlim(p.customer.phone, s.kakaoTplPre, {customer:p.customer,no:p.no,ts:p.ts,items:p.items,courier:''}, '', '사전예약'); p.smsPre=true; }
 function addPreStaff(){
@@ -1917,10 +1972,10 @@ function addPreStaff(){
     customer:{name,phone,addr:$('pvAddr').value.trim()}, items, total:items.reduce((s,i)=>s+i.price*i.qty,0), pay:$('pvPay').value, rep:$('pvRep').value||'', memo:$('pvMemo').value.trim() };
   preAlim(p); savePreDoc(p);
   ['pvName','pvPhone','pvAddr','pvMemo'].forEach(i=>$(i).value=''); document.querySelectorAll('.pvQty').forEach(e=>e.value=0); pvSum();
-  alert('사전예약을 등록했어요. ('+p.no+')');
+  printPre(p);
 }
 function setPreStatus(id,st){ const p=db.preorders.find(x=>x.id===id); if(!p) return; const was=p.status; p.status=st;
-  if(st==='예약확정'&&was==='입금대기'){ if(p.pay==='계좌이체(입금대기)') p.pay='계좌이체'; preAlim(p); }
+  if(st==='예약확정'&&was==='입금대기'){ p.pay=String(p.pay||'').replace('(입금대기)',''); preAlim(p); }
   savePreDoc(p); renderPre(); }
 function delPre(id){ if(!confirm('이 사전예약을 삭제할까요?')) return; fs.collection('preorders').doc(id).delete().catch(e=>alert('삭제 실패: '+e.message)); }
 async function convertPre(id){
@@ -1954,16 +2009,65 @@ function exportPre(){
   XLSX.writeFile(wb,`${ev().name.replace(/[\\/:*?"<>|]/g,'')}_사전예약_${today()}.xlsx`);
 }
 /* ── 고객용 공개 사전예약 화면 (?pre=전시ID · 로그인 없음) ── */
-let ppData=null;
+let ppData=null, ppEid='';
+function ppPayOk(){ return !!(ppData&&/^https:\/\//i.test(String(ppData.payUrl||'').trim())); }
 function ppSum(){ const it=collectQty('pp',ppData.products); $('ppTotal').textContent=fmt(it.reduce((s,i)=>s+i.price*i.qty,0))+'원'; }
+function ppSaved(){ try{ return JSON.parse(localStorage.getItem('lowlit_pre_'+ppEid)||'null'); }catch(e){ return null; } }
+function ppStore(p){ try{ if(p) localStorage.setItem('lowlit_pre_'+ppEid,JSON.stringify(p)); else localStorage.removeItem('lowlit_pre_'+ppEid); }catch(e){} }
+function preSheetHTML(p,title){
+  const rows=(p.items||[]).map(i=>`<tr><td>${esc(i.name)}${i.option?' · '+esc(i.option):''}</td><td style="text-align:center;">${i.qty}</td><td style="text-align:right;">${fmt(i.price)}원</td><td style="text-align:right;">${fmt(i.price*i.qty)}원</td></tr>`).join('');
+  return `<div style="border:1px solid #ddd;border-radius:10px;padding:18px 18px 14px;background:#fff;text-align:left;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #111;padding-bottom:8px;margin-bottom:10px;"><b style="font-size:20px;letter-spacing:-1px;">lowlit.</b><b>${esc(title||'사전예약 주문서')}</b></div>
+    <div style="font-size:13px;line-height:1.8;">예약번호 <b>${esc(p.no)}</b> · 접수 ${esc((p.ts||'').slice(0,16).replace('T',' '))}<br>${esc(p.customer.name)} · ${esc(p.customer.phone)}${p.customer.addr?'<br>'+esc(p.customer.addr):''}</div>
+    <table style="width:100%;border-collapse:collapse;font-size:13px;margin-top:10px;"><thead><tr style="border-bottom:1.5px solid #111;"><th style="text-align:left;padding:5px 0;">제품</th><th>수량</th><th style="text-align:right;">단가</th><th style="text-align:right;">금액</th></tr></thead><tbody>${rows}</tbody></table>
+    <div style="display:flex;justify-content:space-between;font-weight:800;font-size:15px;border-top:1.5px solid #111;margin-top:8px;padding-top:8px;"><span>결제 금액 (${esc(String(p.pay||'').replace('(입금대기)',''))})</span><span>${fmt(p.total)}원</span></div>
+    ${p.note?`<div style="font-size:12.5px;color:#555;margin-top:10px;line-height:1.7;">${esc(p.note)}</div>`:''}
+    ${p.memo?`<div style="font-size:12.5px;color:#555;margin-top:6px;">요청사항: ${esc(p.memo)}</div>`:''}
+  </div>`;
+}
+function printPre(x){
+  const p=(typeof x==='string')?db.preorders.find(q=>q.id===x):x; if(!p) return;
+  const w=window.open('','_blank'); if(!w){ alert('팝업이 차단됐어요. 브라우저에서 팝업을 허용해 주세요.'); return; }
+  const q=Object.assign({},p,{note:(ev()&&ev().preNote)||''});
+  w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>사전예약 주문서</title><style>body{font-family:"Apple SD Gothic Neo","Malgun Gothic",sans-serif;margin:0;padding:14mm;color:#111}th,td{padding:5px 0}@media print{@page{size:A4;margin:0}}</style></head><body>'+preSheetHTML(q)+'<scr'+'ipt>window.onload=function(){setTimeout(function(){window.print();},300);};</scr'+'ipt></body></html>');
+  w.document.close();
+}
+function ppShowStage(){
+  const p=ppSaved(); if(!p){ $('ppBody').style.display=''; $('ppInfo').style.display=''; $('ppDone').style.display='none'; return; }
+  $('ppBody').style.display='none'; $('ppInfo').style.display='none'; const box=$('ppDone'); box.style.display='';
+  const sheet=preSheetHTML(Object.assign({},p,{note:(ppData&&ppData.note)||''}), p.paidClaim?'사전예약 주문서':'사전예약 신청 내역');
+  const H=(ppData&&+ppData.hours)||24; const late=!p.paidClaim&&(Date.now()-new Date(p.ts).getTime())>=H*3600000;
+  if(p.paidClaim){
+    box.innerHTML=`<div style="text-align:center;margin-bottom:16px;"><div style="font-size:38px;">✅</div><h2 style="margin:8px 0 4px;">결제 완료 접수</h2><div style="font-size:13.5px;color:#555;line-height:1.7;"><b>결제 확인 후 알림톡이 발송됩니다.</b> 확인까지 시간이 조금 걸릴 수 있어요.<br>아래 주문서를 저장해 두세요.</div></div>${sheet}
+      <div style="display:flex;gap:8px;margin-top:14px;"><button class="btn btn-dark" style="flex:1;padding:13px;" onclick="window.print()">주문서 저장 · 인쇄</button><button class="btn btn-line" style="padding:13px;" onclick="ppNew()">새 예약 작성</button></div>`;
+  }else{
+    const pay=ppPayOk()?`<a class="btn btn-dark" style="display:block;text-align:center;padding:15px;font-size:15px;text-decoration:none;margin-top:14px;" target="_blank" rel="noopener" href="${esc(ppData.payUrl.trim())}">① 카드 결제하러 가기 →</a>
+      <div style="font-size:12.5px;color:#666;line-height:1.7;margin:8px 2px;">결제 페이지가 새 창으로 열립니다. 결제 금액 <b>${fmt(p.total)}원</b>, 주문자 이름은 <b>${esc(p.customer.name)}</b>(으)로 맞춰 주세요. 결제 후 이 화면으로 돌아와 아래 버튼을 눌러 주세요. 결제가 확인되면 알림톡으로 안내드립니다.</div>
+      <button class="btn btn-line" style="width:100%;padding:14px;font-size:15px;font-weight:700;" id="ppClaimBtn" onclick="ppClaim()">② 결제 완료했어요 · 주문서 받기</button>`
+      :(ppData&&ppData.bank?`<div style="background:#f6f6f4;border-radius:10px;padding:12px 14px;margin-top:14px;font-size:13.5px;line-height:1.7;">입금 계좌<br><b>${esc(ppData.bank)}</b></div><button class="btn btn-line" style="width:100%;padding:14px;font-size:15px;font-weight:700;margin-top:10px;" id="ppClaimBtn" onclick="ppClaim()">입금 완료했어요 · 주문서 받기</button>`:'');
+    box.innerHTML=`<div style="text-align:center;margin-bottom:14px;"><h2 style="margin:4px 0;">신청이 접수되었습니다</h2><div style="font-size:13.5px;color:#555;">결제를 마쳐야 주문이 완료됩니다. <b>${H}시간 이내</b>에 결제해 주세요.</div></div>${late?`<div style="background:#fdecec;border:1px solid #f3b8b8;color:#b02a2a;border-radius:10px;padding:12px 14px;margin-bottom:12px;font-size:13.5px;line-height:1.7;"><b>아직 결제가 처리되지 않았습니다.</b><br>신청 후 ${H}시간이 지났어요. 아래에서 다시 결제해 주셔야 주문이 완료됩니다.</div>`:''}${sheet}${pay}
+      <div style="text-align:center;margin-top:14px;"><a href="javascript:void(0)" onclick="ppNew()" style="font-size:12px;color:#999;">다시 작성하기</a></div>`;
+  }
+  window.scrollTo(0,0);
+}
+function ppNew(){ if(!confirm('이 기기에 저장된 신청 내역을 지우고 새로 작성할까요?\n(이미 접수된 신청은 취소되지 않아요)')) return; ppStore(null); ppShowStage(); }
+function ppClaim(){
+  const p=ppSaved(); if(!p) return; const btn=$('ppClaimBtn'); if(btn){ btn.disabled=true; btn.textContent='처리 중...'; }
+  const fin=()=>{ p.paidClaim=true; ppStore(p); ppShowStage(); };
+  fs.collection('preorders').doc(p.id).update({paidClaim:true,paidClaimTs:nowLocal()}).then(fin).catch(e=>{ console.warn(e); fin(); });
+}
 function startPublicPre(eid){
+  ppEid=eid;
   ['loginView','staffView','setupView'].forEach(i=>{ if($(i)) $(i).style.display='none'; }); $('preView').style.display='';
   document.title='사전예약 · LOWLIT COLLECTIVE';
   fs.collection('public').doc('pre_'+eid).get().then(d=>{
     if(!d.exists||!d.data().open||!(d.data().products||[]).length){ $('ppBody').innerHTML='<div class="empty">현재 진행 중인 사전예약이 없습니다.</div>'; return; }
     ppData=d.data(); $('ppTitle').textContent=ppData.eventName+' 사전예약'; $('ppNote').textContent=ppData.note||'';
+    $('ppInfo').innerHTML=(ppData.imgs||[]).filter(u=>/^https:\/\//i.test(u)).map(u=>`<img src="${esc(u)}" alt="" style="width:100%;border-radius:10px;margin-bottom:8px;display:block;">`).join('')+(ppData.info?`<div style="font-size:13.5px;color:#333;line-height:1.8;white-space:pre-wrap;">${esc(ppData.info)}</div>`:'');
     $('ppProducts').innerHTML=prodQtyRows(ppData.products,'pp','ppSum');
-    $('ppBank').innerHTML=ppData.bank?('전액 선결제 · 아래 계좌로 입금해 주시면 확인 후 예약이 확정됩니다.<br><b>'+esc(ppData.bank)+'</b>'):'전액 선결제 · 접수 후 결제 방법을 안내드립니다.';
+    $('ppBank').innerHTML=ppPayOk()?'전액 선결제 · 신청 후 카드 결제 페이지로 안내합니다. 결제가 확인되면 예약이 확정됩니다.':(ppData.bank?('전액 선결제 · 아래 계좌로 입금해 주시면 확인 후 예약이 확정됩니다.<br><b>'+esc(ppData.bank)+'</b>'):'전액 선결제 · 접수 후 결제 방법을 안내드립니다.');
+    if(ppPayOk()) $('ppSubmit').textContent='신청하고 결제 단계로';
+    ppShowStage();
   }).catch(e=>{ $('ppBody').innerHTML='<div class="empty">사전예약 정보를 불러오지 못했습니다.<br>'+esc(e.message)+'</div>'; });
 }
 function submitPrePublic(){
@@ -1971,15 +2075,12 @@ function submitPrePublic(){
   if(!name||!phone||!addr){ alert('이름, 연락처, 주소를 입력해 주세요.'); return; }
   if(!items.length){ alert('예약할 제품의 수량을 입력해 주세요.'); return; }
   if(!$('ppConsent').checked){ alert('개인정보 수집 및 이용에 동의해 주세요.'); return; }
-  const btn=$('ppSubmit'); btn.disabled=true; btn.textContent='접수 중...';
+  const btn=$('ppSubmit'); btn.disabled=true; const lbl=btn.textContent; btn.textContent='접수 중...';
   const total=items.reduce((s,i)=>s+i.price*i.qty,0);
   const p={ id:'p'+Date.now()+Math.random().toString(36).slice(2,5), eventId:ppData.eventId, no:preNo(), ts:nowLocal(), source:'link', status:'입금대기',
-    customer:{name,phone,addr}, items, total, pay:'계좌이체(입금대기)', rep:'', memo:$('ppMemo').value.trim().slice(0,300) };
-  fs.collection('preorders').doc(p.id).set(clean(p)).then(()=>{
-    $('ppBody').style.display='none'; $('ppDone').style.display='';
-    $('ppDoneMsg').innerHTML='예약번호 <b>'+esc(p.no)+'</b><br>결제 금액 <b>'+fmt(total)+'원</b>'+(ppData.bank?'<br><br>입금 계좌<br><b>'+esc(ppData.bank)+'</b><br>입금 확인 후 예약이 확정됩니다.':'')+(ppData.note?'<br><br>'+esc(ppData.note):'');
-    window.scrollTo(0,0);
-  }).catch(e=>{ btn.disabled=false; btn.textContent='사전예약 신청'; alert('접수에 실패했어요. 잠시 후 다시 시도해 주세요.\n'+e.message); });
+    customer:{name,phone,addr}, items, total, pay:(ppPayOk()?'아임웹(입금대기)':'계좌이체(입금대기)'), rep:'', memo:$('ppMemo').value.trim().slice(0,300) };
+  fs.collection('preorders').doc(p.id).set(clean(p)).then(()=>{ ppStore(p); btn.disabled=false; btn.textContent=lbl; ppShowStage(); })
+    .catch(e=>{ btn.disabled=false; btn.textContent=lbl; alert('접수에 실패했어요. 잠시 후 다시 시도해 주세요.\n'+e.message); });
 }
 function alimVars(o){
   const s=db.settings;
@@ -3105,7 +3206,7 @@ function initSettings(){
   $('kakaoOnOrder').checked=!!s.kakaoOnOrder; $('kakaoTplOrder').value=s.kakaoTplOrder||'';
   $('kakaoOnShip').checked=!!s.kakaoOnShip; $('kakaoTplShip').value=s.kakaoTplShip||'';
   $('kakaoOnReview').checked=!!s.kakaoOnReview; $('kakaoTplReview').value=s.kakaoTplReview||'';
-  if($('kakaoOnPre')){ $('kakaoOnPre').checked=!!s.kakaoOnPre; $('kakaoTplPre').value=s.kakaoTplPre||''; }
+  if($('kakaoOnPre')){ $('kakaoOnPre').checked=!!s.kakaoOnPre; $('kakaoTplPre').value=s.kakaoTplPre||''; $('kakaoTplPreRemind').value=s.kakaoTplPreRemind||''; }
   $('geminiKey').value=s.geminiKey||'';
   $('matCompanyUrl').value=s.matCompanyUrl||''; $('matCatalogUrl').value=s.matCatalogUrl||''; if($('matLookbookUrl')) $('matLookbookUrl').value=s.matLookbookUrl||''; $('matCappieUrl').value=s.matCappieUrl||''; $('matPresskitUrl').value=s.matPresskitUrl||'';
   $('mailFairName').value=s.mailFairName||''; $('boothPhotoUrl').value=s.boothPhotoUrl||'';
@@ -3131,7 +3232,12 @@ function renderReps(){
   renderRepSales();
 }
 /* ── 담당자별 판매 (현재 전시) ── */
-function repSales(){ const m={}; evOrders().forEach(o=>{ const r=(o.rep||'').trim()||'(미지정)'; if(!m[r]) m[r]={cnt:0,amt:0}; m[r].cnt++; m[r].amt+=paid(o); }); return m; }
+/* 매출 집계: 사전예약에서 전환된 주문(preId)은 예약 쪽에서 한 번만 센다 */
+function salesOrders(id){ return evOrders(id).filter(o=>!o.preId); }
+function preSales(id){ return (db.preorders||[]).filter(p=>p.eventId===(id||db.currentEventId)&&['예약확정','출시안내','주문전환'].includes(p.status)); }
+function preSalesAmt(id,day){ return preSales(id).filter(p=>!day||(p.ts||'').slice(0,10)===day).reduce((s,p)=>s+(+p.total||0),0); }
+function repSales(){ const m={}; const add=(rep,amt)=>{ const r=(rep||'').trim()||'(미지정)'; if(!m[r]) m[r]={cnt:0,amt:0}; m[r].cnt++; m[r].amt+=amt; };
+  salesOrders().forEach(o=>add(o.rep,paid(o))); preSales().forEach(p=>add(p.rep,+p.total||0)); return m; }
 function toggleRepSales(){ const b=$('repSalesBody'), tg=$('repSalesToggle'); if(!b) return; const open=b.style.display==='none'; b.style.display=open?'':'none'; if(tg) tg.textContent=open?'접기 ▲':'펼치기 ▼'; }
 function renderRepSales(){
   const tb=$('repSalesRows'); if(!tb||!ev()) return;
