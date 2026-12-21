@@ -196,7 +196,7 @@
 </div>
 <div id="loginView" style="display:none; text-align:center; padding:120px 20px;">
   <div class="brand" style="font-size:18px; margin-bottom:6px;">lowlit collective</div>
-  <p style="color:var(--sub); font-size:13px; margin-bottom:28px;">전시 주문관리 플랫폼 · @lowlit.co 계정 전용<br><span style="font-size:11px; color:#bbb;">BUILD 121</span></p>
+  <p style="color:var(--sub); font-size:13px; margin-bottom:28px;">전시 주문관리 플랫폼 · @lowlit.co 계정 전용<br><span style="font-size:11px; color:#bbb;">BUILD 122</span></p>
   <button class="btn btn-dark" style="padding:13px 28px;" onclick="login()">Google 계정으로 로그인</button>
   <p id="loginErr" style="color:var(--red); font-size:12.5px; margin-top:16px;"></p>
 </div>
@@ -909,7 +909,7 @@
   </div>
   </section>
 
-  <div class="foot">LOWLIT 전시 주문관리 v1.0 · BUILD 121</div>
+  <div class="foot">LOWLIT 전시 주문관리 v1.0 · BUILD 122</div>
 </div>
 </div>
 
@@ -2303,10 +2303,42 @@ function openDetail(id){
     <div style="display:flex; gap:8px; align-items:center; margin-top:10px;">
       <button class="btn btn-red btn-sm" onclick="if(delOrder('${o.id}')) dlg.close();">주문 삭제</button>
       <div class="spacer"></div>
+      <button class="btn btn-line btn-sm" onclick="editOrderInfo('${o.id}')">✏️ 수령·배송정보 수정</button>
       <button class="btn btn-line btn-sm" onclick="printOrder('${o.id}')">🖨️ 주문서</button>
       <button class="btn btn-dark btn-sm" onclick="saveDetailMemo('${o.id}')">메모 저장</button>
     </div>`;
   dlg.showModal();
+}
+function editOrderInfo(id){
+  const o=db.orders.find(x=>x.id===id); if(!o) return;
+  if(!unlockSettings()) return;
+  const pickup=o.receipt==='현장수령'; const autoShip=(o.items||[]).filter(i=>!i.gift).reduce((s,i)=>{ const p=ev().products.find(x=>x.id===i.pid); return s+((p&&p.ship)||i.ship||0)*i.qty; },0);
+  $('dlgTitle').textContent='수령·배송정보 수정 · '+o.no;
+  $('dlgContent').innerHTML=`
+    <div class="row">
+      <div style="max-width:200px;"><label class="f">수령 방법</label><select id="eoReceipt" onchange="$('eoShipFee').value=(this.value==='배송'?${autoShip}:0)"><option ${pickup?'':'selected'}>배송</option><option ${pickup?'selected':''}>현장수령</option></select></div>
+      <div><label class="f">이름</label><input type="text" id="eoName" value="${esc(o.customer.name||'')}"></div>
+      <div><label class="f">연락처</label><input type="tel" id="eoPhone" value="${esc(o.customer.phone||'')}" oninput="this.value=fmtPhone(this.value)"></div>
+    </div>
+    <div class="row"><div><label class="f">배송 주소 <span style="font-weight:400;color:var(--sub);">(우편번호 포함)</span></label><input type="text" id="eoAddr" value="${esc(o.customer.addr||'')}"></div></div>
+    <div class="row">
+      <div style="max-width:180px;"><label class="f">희망 배송일</label><input type="date" id="eoHope" value="${o.hopeDate||''}"></div>
+      <div><label class="f">배송 메모</label><input type="text" id="eoShipMemo" value="${esc(o.shipMemo||'')}"></div>
+      <div style="max-width:160px;"><label class="f">배송비 (원)</label><input type="number" min="0" id="eoShipFee" value="${o.shipFee||0}"></div>
+    </div>
+    <p style="font-size:11.5px;color:var(--sub);margin:2px 0 10px;">현장수령 → 배송으로 바꾸면 미발송 목록에 들어가고, 배송비만큼 결제금액이 늘어나요(제품 기준 ${fmt(autoShip)}원 · 직접 수정 가능). 알림톡은 다시 보내지 않아요.</p>
+    <div style="display:flex;gap:8px;justify-content:flex-end;"><button class="btn btn-line btn-sm" onclick="openDetail('${o.id}')">취소</button><button class="btn btn-dark btn-sm" onclick="saveOrderInfo('${o.id}')">저장</button></div>`;
+}
+function saveOrderInfo(id){
+  const o=db.orders.find(x=>x.id===id); if(!o) return;
+  const receipt=$('eoReceipt').value, name=$('eoName').value.trim(), phone=$('eoPhone').value.trim(), addr=$('eoAddr').value.trim();
+  if(receipt==='배송'&&(!name||!phone||!addr)){ alert('배송으로 바꾸려면 이름, 연락처, 주소가 필요합니다.'); return; }
+  if(receipt==='현장수령'&&o.hasPre){ alert('사전예약 제품이 포함된 주문은 배송만 가능합니다.'); return; }
+  const was=o.receipt||'배송';
+  o.receipt=receipt; o.customer.name=name; o.customer.phone=phone; o.customer.addr=addr;
+  o.hopeDate=$('eoHope').value; o.shipMemo=$('eoShipMemo').value.trim(); o.shipFee=(receipt==='현장수령')?0:Math.max(0,+$('eoShipFee').value||0);
+  if(was!==receipt){ if(receipt==='배송'&&o.ship!=='발송완료') o.ship='상품준비'; o.staffMemo=((o.staffMemo?o.staffMemo+' · ':'')+'수령방법 변경: '+was+' → '+receipt+' ('+today().slice(5)+')'); }
+  saveOrderDoc(o); dlg.close(); renderAll(false);
 }
 function saveDetailMemo(id){
   const o=db.orders.find(x=>x.id===id);
